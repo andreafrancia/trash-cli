@@ -6,4 +6,4 @@ from trashcli.compat import Protocol
 
 class MountPointListFs(Protocol):
     def list_mount_points(self):  # type: () -> Iterable[str]
-        raise NotImplementedError()
+        raise NotImplementedError
