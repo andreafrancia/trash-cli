@@ -4,6 +4,7 @@ import pytest
 
 from tests.support.dirs.my_path import MyPath
 from tests.support.dirs.support_fs import SupportFs
+from tests.support.fixtures import make_fixture
 from tests.support.put.fake_fs.fake_fs import FakeFs
 from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.real.real_fs import RealFs
@@ -92,14 +93,18 @@ class FsFixture:
         self.fs.write_file(filename, contents)
 
 
-@pytest.fixture
-def real_fs_fixture():
+def _real_fs():
     return RealFs()
 
 
-@pytest.fixture
-def fake_fs_fixture():
+def _fake_fs():
     return FakeFs()
+
+
+real_fs_fixture = make_fixture(_real_fs, scope='function')
+fake_fs_fixture = make_fixture(_fake_fs, scope='function')
+fake_fs_fixture_class = make_fixture(_fake_fs, scope='class')
+real_fs_fixture_class = make_fixture(_real_fs, scope='class')
 
 
 @pytest.fixture

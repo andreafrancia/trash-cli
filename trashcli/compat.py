@@ -3,6 +3,15 @@ try:
 except ImportError as e:
     from typing_extensions import Protocol  # type: ignore[assignment]
 
+try:
+    from typing import Literal
+except ImportError:
+    try:
+        from typing_extensions import Literal  # type: ignore[misc]
+    except ImportError:
+        from collections import defaultdict
+        Literal = defaultdict(lambda: str)  # type: ignore[assignment]
+
 import six
 
 if six.PY2:
