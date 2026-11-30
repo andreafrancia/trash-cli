@@ -5,6 +5,7 @@ from typing import List, Tuple, NamedTuple, TypeVar
 
 from tests.support.dates import jan_11_2001
 from tests.support.dirs.my_path import MyPath
+from tests.support.fs.unreadable import Unreadable
 from tests.support.fs_fixture import FsFixture
 from tests.support.trashinfo.parse_date import parse_date
 from trashcli.fslib.protocols.fs import Fs
@@ -77,9 +78,12 @@ class FakeTrashDir:
         return self.__truediv__(other)
 
     def add_unreadable_trashinfo(self,  # type: Self
-                                 basename):
+                                 basename,  # type: str
+                                 unreadable,   # type: Unreadable
+                                 ):
         info_path = self.a_trashinfo_path(basename)
-        self.fsx.make_unreadable_file(info_path.info_full_path)
+        self.fsx.make_file(info_path.info_full_path)
+        unreadable.make_unreadable(info_path.info_full_path)
 
     def add_file_trashed_from_dir(
             self,  # type: Self

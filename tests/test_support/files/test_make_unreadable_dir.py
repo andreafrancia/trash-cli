@@ -1,24 +1,29 @@
 import errno
-import shutil
 
 import pytest
 
-from tests.support.dirs.temp_dir import make_temp_dir
-from tests.support.fs_fixture import real_fs_fixture, fsx_fixture
+from tests.support.dirs.my_path import MyPath
+from tests.support.dirs.temp_dir import temp_dir_fixture
+from tests.support.fs.unreadable import unreadable_fixture, Unreadable
+from tests.support.fs_fixture import real_fs_fixture, fsx_fixture, FsFixture
 from trashcli.fslib.protocols.fs import Fs
 
 fs = real_fs_fixture
 fsx = fsx_fixture
+temp_dir = temp_dir_fixture
+unreadable = unreadable_fixture
+
 
 @pytest.mark.slow
 class TestMakeUnreadableDir:
     @pytest.fixture(autouse=True)
-    def setup_fs(self, fs, fsx):
+    def setup_fs(self, fs, fsx, temp_dir, unreadable):
+        # type: (Fs, FsFixture, MyPath, Unreadable) -> None
         self.fsx = fsx
-        self.tmp_dir = make_temp_dir(fs)
-        self.unreadable_dir = self.tmp_dir / 'unreadable-dir'
+        self.unreadable_dir = temp_dir / 'unreadable-dir'
 
-        self.fsx.make_unreadable_dir(self.unreadable_dir)
+        fs.makedirs(self.unreadable_dir)
+        unreadable.make_unreadable(self.unreadable_dir)
 
     def test_the_directory_has_been_created(
             self, fs):  # type: (Fs) -> None
@@ -28,7 +33,3 @@ class TestMakeUnreadableDir:
         with pytest.raises(OSError) as e:
             self.fsx.remove_file2(self.unreadable_dir)
         assert errno.errorcode[e.value.errno] == 'EACCES'
-
-    def teardown_method(self):
-        self.fsx.make_readable(self.unreadable_dir)
-        shutil.rmtree(self.unreadable_dir)

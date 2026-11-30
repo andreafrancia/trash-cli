@@ -2,25 +2,29 @@
 import pytest
 
 from tests.support.dates import jan_11_2001
+from tests.support.dirs.my_path import MyPath
 from tests.support.fake_fs.fake_volumes_listing import FakeVolumesListing
 from six import StringIO
 
 from tests.support.fakes.stub_volume_of import StubVolumeOfFs
+from tests.support.fs.unreadable import Unreadable, unreadable_fixture
 from tests.support.fs_fixture import FsFixture, real_fs_fixture
 from tests.support.dirs.temp_dir import temp_dir_fixture
 from trashcli.empty.empty_cmd import EmptyCmd
 from trashcli.empty.existing_file_remover import ExistingFileRemover
 from trashcli.empty.file_system_dir_reader import FileSystemDirReader
+from trashcli.fslib.protocols.fs import Fs
 
 fs = real_fs_fixture
 temp_dir = temp_dir_fixture
-
+unreadable = unreadable_fixture
 
 @pytest.mark.slow
 class TestTrashEmptyCmdFs:
 
     @pytest.fixture(autouse=True)
     def setup_fs(self, fs, temp_dir):
+        # type: (Fs, MyPath) -> None
         self.fsx = FsFixture(fs)
         self.unreadable_dir = temp_dir / 'data/Trash/files/unreadable'
         self.err = StringIO()
@@ -39,12 +43,12 @@ class TestTrashEmptyCmdFs:
             volumes=StubVolumeOfFs()
         )
 
-    def test_trash_empty_will_skip_unreadable_dir(self):
-        self.fsx.make_unreadable_dir(self.unreadable_dir)
+    def test_trash_empty_will_skip_unreadable_dir(self, fs, unreadable):
+        # type: (Fs, Unreadable) -> None
+        fs.makedirs(self.unreadable_dir)
+        unreadable.make_unreadable(self.unreadable_dir)
 
         self.empty.run_cmd([], self.environ, uid=123)
 
         assert ("trash-empty: cannot remove %s\n" % self.unreadable_dir ==
                 self.err.getvalue())
-
-        self.fsx.make_readable(self.unreadable_dir)

@@ -39,10 +39,6 @@ class FsFixture:
         parent = os.path.dirname(self.fs.realpath(path))
         self.make_dirs(parent)
 
-    def make_unreadable_file(self, path):
-        self.make_file(path, '')
-        self.fs.chmod(path, 0)
-
     def set_sticky_bit(self, path):
         import stat
         self.fs.chmod(path, self.fs.get_mod(path) | stat.S_ISVTX)
@@ -66,13 +62,6 @@ class FsFixture:
     def make_sticky_dir(self, path):
         self.fs.mkdir(path)
         self.set_sticky_bit(path)
-
-    def make_readable(self, path):
-        self.fs.chmod(path, 0o700)
-
-    def make_unreadable_dir(self, path):
-        self.fs.mkdirs(path)
-        self.fs.chmod(path, 0o300)
 
     def make_dirs(self, path):
         if not self.fs.path_isdir(path):
