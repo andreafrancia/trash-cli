@@ -48,6 +48,7 @@ class TestTrashedFileRestoreIntegration:
             version="0.0.0.",
             volumes=FakeVolumesFs([]),
             logger=self.logger,
+            cwd=self.cwd,
         )
 
     def test_restore_one_file(self,  # type: Self
@@ -58,7 +59,7 @@ class TestTrashedFileRestoreIntegration:
             '/home/user/.local/share/Trash/info/foo-bar.trashinfo',
         ]
 
-        r = self.user.run_restore(['trash-restore'], reply="0", from_dir=self.cwd)
+        r = self.user.run_restore(['trash-restore'], reply="0")
 
         assert r.stderr == ''
         files_after_restore = sorted(self.support_fs.find_files_rel())
@@ -74,7 +75,7 @@ class TestTrashedFileRestoreIntegration:
             '/home/user/.local/share/Trash/info/foo.trashinfo',
         ]
 
-        self.user.run_restore(['trash-restore'], reply="0", from_dir=self.cwd)
+        self.user.run_restore(['trash-restore'], reply="0")
 
         # assert it has been restored
         assert self.support_fs.exists('/cwd/parent/foo')
@@ -106,7 +107,7 @@ class TestTrashedFileRestoreIntegration:
             '/home/user/.local/share/Trash/info/bar.trashinfo',
         ]
 
-        r = self.user.run_restore(['trash-restore'], reply="0", from_dir=self.cwd)
+        r = self.user.run_restore(['trash-restore'], reply="0")
 
         assert sorted(self.support_fs.find_files_rel()) == [
             '/cwd/bar',

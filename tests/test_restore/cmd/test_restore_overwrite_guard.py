@@ -26,14 +26,16 @@ class TestRestoreOverwriteGuard:
             fs=fs,
             version='0.0.0',
             volumes=FakeVolumesFs([]),
-            logger=RecordingLogger())
+            logger=RecordingLogger(),
+            cwd=self.cwd,
+        )
 
     def test_it_refuses_to_restore_over_a_dangling_symlink(
             self, fs):
         self.fixture.having_a_trashed_file(self.cwd / 'foo')
         fs.symlink(self.cwd / 'this-target-does-not-exist', self.cwd / 'foo')
 
-        res = self.user.run_restore(reply='0', from_dir=self.cwd)
+        res = self.user.run_restore(reply='0')
 
         assert res.stderr == 'Refusing to overwrite existing file "foo".\n'
 
@@ -44,7 +46,7 @@ class TestRestoreOverwriteGuard:
         fs.makedirs(self.cwd / 'foo')
 
         res = self.user.run_restore(args=['trash-restore', '--overwrite'],
-                                    reply='0', from_dir=self.cwd)
+                                    reply='0')
 
         assert res.stderr == 'Refusing to overwrite existing file "foo".\n'
 
@@ -58,7 +60,7 @@ class TestRestoreOverwriteGuard:
         self.fixture.make_file(self.cwd / 'a', 'existing a')
 
         res = self.user.run_restore(args=['trash-restore', '--sort=path'],
-                                    reply='0-1', from_dir=self.cwd)
+                                    reply='0-1')
 
         assert res.exit_code == 1
         assert res.stderr == 'Refusing to overwrite existing file "a".\n'

@@ -20,10 +20,11 @@ class TestRestoreDistrustsUnsafeTrashDirs:
                                 fs=self.fs,
                                 version='1.0',
                                 volumes=self.fs,
-                                logger=RecordingLogger())
+                                logger=RecordingLogger(),
+                                cwd=HOME)
 
     def restore_output(self):
-        return self.user.run_restore([], from_dir=HOME).output()
+        return self.user.run_restore([]).output()
 
     def make_symlink_to_the_content_of(self, path):
         # the content of path is moved elsewhere and path becomes a symlink to it
@@ -48,7 +49,7 @@ class TestRestoreDistrustsUnsafeTrashDirs:
     def test_the_reason_a_dir_is_skipped_is_reported(self):
         self.fs.chmod(HOME_TRASH + '/info', 0o777)
 
-        self.user.run_restore([], from_dir=HOME)
+        self.user.run_restore([])
 
         assert self.user.logger.captured == [
             "WARN: TrashDir skipped because its info dir is world writable: %s"

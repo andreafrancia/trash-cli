@@ -85,7 +85,7 @@ class TestSearcher:
                 '   2 2011-01-01 00:00:00 /home/user/ccc\n'
                 'No files were restored\n')
 
-    def run_restore(self, args, reply='', from_dir=None):
+    def run_restore(self, args, reply='', from_dir='/'):
         return self.user.run_restore(args, reply, from_dir)
 
     def add_file_trashed_at(self, original_location, deletion_date):

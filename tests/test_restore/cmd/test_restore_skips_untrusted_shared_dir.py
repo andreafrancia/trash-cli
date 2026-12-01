@@ -29,8 +29,10 @@ class TestRestoreSkipsUntrustedSharedDir:
                            fs=self.fs,
                            version='1.0',
                            volumes=self.fs,
-                           logger=RecordingLogger())
-        res = user.run_restore(['trash-restore', '/'], from_dir=HOME)
+                           logger=RecordingLogger(),
+                           cwd=HOME,
+                           )
+        res = user.run_restore(['trash-restore', '/'])
         return res.output()
 
     def test_a_valid_shared_trash_dir_is_read(self):

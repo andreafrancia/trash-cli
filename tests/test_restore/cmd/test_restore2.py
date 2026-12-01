@@ -20,7 +20,8 @@ class TestRestore2:
             fs=self.fs,
             version='1.2.3',
             volumes=self.fs,
-            logger=RecordingLogger()
+            logger=RecordingLogger(),
+            cwd='/',
         )
 
     def test_should_print_version(self):

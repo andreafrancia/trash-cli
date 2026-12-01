@@ -1,6 +1,6 @@
 import sys
 from io import StringIO
-from typing import Dict, Optional
+from typing import Optional
 
 from tests.support.run.cmd_result import CmdResult
 from tests.test_restore.support.fake_read_cwd import FakeReadCwdFs
@@ -20,6 +20,7 @@ class RestoreUser:
                  version,  # type: str
                  volumes,  # type: VolumesFs
                  logger,  # type: RestoreLogger
+                 cwd=None,  # type: Optional[str]
                  ):
         self.fs = fs
         self.environ = environ
@@ -27,6 +28,7 @@ class RestoreUser:
         self.version = version
         self.volumes = volumes
         self.logger = logger
+        self.cwd = cwd
 
     no_args = object()
 
@@ -38,7 +40,7 @@ class RestoreUser:
         args = [] if args is self.no_args else args
         stdout = StringIO()
         stderr = StringIO()
-        read_cwd = FakeReadCwdFs(from_dir)
+        read_cwd = FakeReadCwdFs(cwd=self._decide_cwd(from_dir))
         cmd = RestoreCmd(
             stdout=stdout,
             stderr=stderr,
@@ -60,3 +62,14 @@ class RestoreUser:
 
         return CmdResult(stdout.getvalue(),
                          stderr.getvalue(), exit_code)
+
+    def _decide_cwd(self, from_dir):  # type: (Optional[str]) -> str
+        if from_dir is not None:
+            return from_dir
+        if self.cwd is not None:
+            return self.cwd
+
+        raise ValueError("Please specify 'from_dir' or 'cwd', as shown below:\n"
+                         "    user = RestoreUser(..., cwd='cwd here')\n"
+                         "    user.run_restore(..., from_dir='from_dir here')\n"
+                         "Note: 'from_dir' takes precedence over 'cwd' (if both are specified).")

@@ -18,7 +18,8 @@ class TestRestoreReadingTrashinfoFiles:
                                 fs=self.fs,
                                 version='1.0',
                                 volumes=self.fs,
-                                logger=RecordingLogger(self.log_messages))
+                                logger=RecordingLogger(self.log_messages),
+                                cwd='/')
         self.home_trash = '/home/user/.local/share/Trash'
         self.volume_trash = '/volume/.Trash-123'
         self.trash = GivenTrash(self.fs,
@@ -32,8 +33,7 @@ class TestRestoreReadingTrashinfoFiles:
     def test_a_trashinfo_is_offered_for_restore(self):
         self.trash.has_a_well_formed_trashinfo("info_path.trashinfo")
 
-        res = self.user.run_restore(['trash-restore', '/'], reply='0',
-                                    from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'], reply='0')
 
         assert res.output() == '   0 2001-01-01 10:10:10 /name\n'
         assert self.fs.read_file('/name') == 'contents'
@@ -47,7 +47,7 @@ class TestRestoreReadingTrashinfoFiles:
     def test_a_non_trashinfo_file_is_skipped_with_a_warning(self):
         self.trash.has_a_non_trashinfo("info_path.non-trashinfo")
 
-        res = self.user.run_restore(['trash-restore', '/'], from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'])
 
         assert res.output() == "No files trashed from current dir ('/')\n"
         assert self.log_messages == [
@@ -58,7 +58,7 @@ class TestRestoreReadingTrashinfoFiles:
     def test_a_non_parsable_trashinfo_is_skipped_with_a_warning(self):
         self.trash.has_a_non_parseable_trashinfo("info_path.trashinfo")
 
-        res = self.user.run_restore(['trash-restore', '/'], from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'])
 
         assert res.output() == "No files trashed from current dir ('/')\n"
         assert self.log_messages == [
@@ -70,7 +70,7 @@ class TestRestoreReadingTrashinfoFiles:
     # not offered and the error is logged as a warning instead of crashing.
     def test_an_unreadable_trashinfo_is_skipped_with_a_warning(self):
         self.trash.has_a_unreadable_trashinfo('info_path.trashinfo')
-        res = self.user.run_restore(['trash-restore', '/'], from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'])
 
         assert res.output() == "No files trashed from current dir ('/')\n"
         assert self.log_messages == [
@@ -83,8 +83,7 @@ class TestRestoreReadingTrashinfoFiles:
         self.trash.has_a_non_trashinfo('info_path.non-trashinfo')
         self.trash.has_a_well_formed_trashinfo("info_path.trashinfo")
 
-        res = self.user.run_restore(['trash-restore', '/'], reply='0',
-                                    from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'], reply='0')
 
         assert res.output() == '   0 2001-01-01 10:10:10 /name\n'
         assert self.fs.read_file('/name') == 'contents'
@@ -98,8 +97,7 @@ class TestRestoreReadingTrashinfoFiles:
         self.trash.has_a_non_parseable_trashinfo('not-parseable.trashinfo')
         self.trash.has_a_well_formed_trashinfo("info_path.trashinfo")
 
-        res = self.user.run_restore(['trash-restore', '/'], reply='0',
-                                    from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'], reply='0')
 
         assert res.output() == '   0 2001-01-01 10:10:10 /name\n'
         assert self.fs.read_file('/name') == 'contents'
@@ -117,8 +115,7 @@ class TestRestoreReadingTrashinfoFiles:
         self.trash.has_a_unreadable_trashinfo('not-readable.trashinfo')
         self.trash.has_a_well_formed_trashinfo("info_path.trashinfo")
 
-        res = self.user.run_restore(['trash-restore', '/'], reply='0',
-                                    from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'], reply='0')
 
         assert res.output() == '   0 2001-01-01 10:10:10 /name\n'
         assert self.fs.read_file('/name') == 'contents'
@@ -139,7 +136,7 @@ class TestRestoreReadingTrashinfoFiles:
         self.fs.add_volume('/volume')
         self.trash.has_a_volume_trashinfo('info_path', 'name')
 
-        res = self.user.run_restore(['trash-restore', '/'], from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'])
 
         assert res.output() == ('   0 2000-01-01 00:00:00 /volume/name\n'
                                 'No files were restored\n')
@@ -160,7 +157,7 @@ class TestRestoreReadingTrashinfoFiles:
                                           'docs/report.txt',
                                           'report-content')
 
-        res = self.user.run_restore(['trash-restore', '/'], from_dir='/',
+        res = self.user.run_restore(['trash-restore', '/'],
                                     reply='0')
 
         assert res.output() == (
@@ -178,7 +175,7 @@ class TestRestoreReadingTrashinfoFiles:
         self.fs.add_volume('/volume')
         self.trash.has_a_volume_trashinfo('evil', '/etc/passwd')
 
-        res = self.user.run_restore(['trash-restore', '/'], from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'])
 
         assert res.output() == "No files trashed from current dir ('/')\n"
         assert self.log_messages == [
@@ -192,7 +189,7 @@ class TestRestoreReadingTrashinfoFiles:
         self.fs.add_volume('/volume')
         self.trash.has_a_volume_trashinfo('evil', '../../../etc/shadow')
 
-        res = self.user.run_restore(['trash-restore', '/'], from_dir='/')
+        res = self.user.run_restore(['trash-restore', '/'])
 
         assert res.output() == "No files trashed from current dir ('/')\n"
         assert self.log_messages == [

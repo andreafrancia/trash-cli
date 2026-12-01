@@ -13,7 +13,6 @@ from tests.support.restore.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 from tests.support.fakes.fake_volumes import FakeVolumesFs
 from trashcli.fslib.protocols.fs import Fs
-from trashcli.lib.environ import Environ
 
 fs = real_fs_fixture
 temp_dir = temp_dir_fixture
@@ -57,13 +56,13 @@ class TestRestoreListing:
             version="0.0.0",
             volumes=FakeVolumesFs([]),
             logger=self.logger,
+            cwd=self.cwd,
         )
 
     def test_with_no_args_should_show_only_files_in_cwd(
             self,  # type: Self
     ):
-        cwd = self.root_dir / 'cwd'
-        self.support_fs.mkdir_rel_p(cwd)
+        self.support_fs.mkdir_rel_p(self.cwd)
         self.trash_dir.add_trashed_file("cwd/file1")
         self.trash_dir.add_trashed_file("cwd/file2")
         self.trash_dir.add_trashed_file("cwd/file3")
@@ -71,7 +70,7 @@ class TestRestoreListing:
         self.trash_dir.add_trashed_file("another_dir/fileB")
         self.trash_dir.add_trashed_file("another_dir/fileC")
 
-        res = self.user.run_restore(['trash-restore'], from_dir=cwd)
+        res = self.user.run_restore(['trash-restore'])
 
         output = self.root_dir.clean_str(res.stdout)
         # file from another dir are not listed
@@ -89,15 +88,13 @@ class TestRestoreListing:
             self,  # type: Self
     ):
         root = self.root_dir
-        cwd = self.root_dir / 'cwd'
-        self.support_fs.mkdir_rel_p(cwd)
+        self.support_fs.mkdir_rel_p(self.cwd)
         self.trash_dir.add_trashed_file("/cwd/file1")
         self.trash_dir.add_trashed_file("/cwd/file2")
         self.trash_dir.add_trashed_file("/another/specific")
 
         res = self.user.run_restore(
-            ['trash-restore', '--sort=path', root / 'another'],
-            from_dir=cwd)
+            ['trash-restore', '--sort=path', root / 'another'])
 
         output = self.root_dir.clean_str(res.stdout)
         # only files from the cwd are listed
@@ -111,8 +108,7 @@ class TestRestoreListing:
         self.trash_dir.add_trashed_file("/prefix-with-other")
 
         res = self.user.run_restore(
-            ['trash-restore', '--sort=path', root / 'prefix'],
-            from_dir=self.cwd)
+            ['trash-restore', '--sort=path', root / 'prefix'])
 
         output = self.root_dir.clean_str(res.stdout)
         # only files from the cwd are listed
