@@ -10,14 +10,16 @@ FakePartition = NamedTuple('FakePartition', [
 
 
 class FakeDiskPartitionsFs(DiskPartitionsFs):
-    def __init__(self):
+    def __init__(self):  # type: () -> None
         self.physical = []  # type: List[FakePartition]
         self.virtual = []  # type: List[FakePartition]
 
     def add_physical(self, device, mountpoint, fstype):
+        # type: (str, str, str) -> None
         self.physical.append(FakePartition(device, mountpoint, fstype))
 
     def add_virtual(self, device, mountpoint, fstype):
+        # type: (str, str, str) -> None
         self.virtual.append(FakePartition(device, mountpoint, fstype))
 
     def disk_partitions(self,
