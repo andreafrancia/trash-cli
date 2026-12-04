@@ -1,7 +1,10 @@
 # Copyright (C) 2011-2021 Andrea Francia Bereguardo(PV) Italy
 import os
 import sys
-from typing import Iterable
+from trashcli.compat import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Iterable, List
 
 from trashcli.fslib.real.real_entries_if_dir_exists import RealEntriesIfDirExists
 from trashcli.fslib.protocols.fs import Fs
@@ -48,3 +51,6 @@ class RealRmFileSystemReader(RmFileSystemReader,
 
     def is_sticky_dir(self, path):  # type: (str) -> bool
         return self.fs.is_sticky_dir(path)
+
+    def listdir(self, path):  # type: (str) -> List[str]
+        return self.fs.listdir(path)

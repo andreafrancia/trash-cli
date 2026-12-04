@@ -3,7 +3,7 @@ from __future__ import absolute_import
 from trashcli.compat import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import Iterable
+    from typing import Iterable, List
 
 from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.protocols.path_exists import PathExists
@@ -19,3 +19,6 @@ class RealDirReaderFs(PathExists):
 
     def path_exists(self, path):  # type: (str) -> bool
         return self.fs.path_exists(path)
+
+    def listdir(self, path):  # type: (str) -> List[str]
+        return self.fs.listdir(path)
