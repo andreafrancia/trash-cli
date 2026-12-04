@@ -1,6 +1,7 @@
 # Copyright (C) 2011-2021 Andrea Francia Bereguardo(PV) Italy
 import os
 import sys
+from typing import Iterable
 
 from trashcli.fslib.real.real_entries_if_dir_exists import RealEntriesIfDirExists
 from trashcli.fslib.protocols.fs import Fs
@@ -39,7 +40,7 @@ class RealRmFileSystemReader(RmFileSystemReader,
     def path_exists(self, path):  # type: (str) -> bool
         return self.fs.path_exists(path)
 
-    def entries_if_dir_exists(self, path):
+    def entries_if_dir_exists(self, path):  # type: (str) -> Iterable[str]
         return RealEntriesIfDirExists(self.fs).entries_if_dir_exists(path)
 
     def path_isdir(self, path):  # type: (str) -> bool
