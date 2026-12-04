@@ -63,12 +63,30 @@ harassment won't be tolerated.
   This isn't a penalty — it's just how I keep contributions from
   getting stuck indefinitely.
 
+## Commit Messages
+
+Please write commit messages following [Conventional
+Commits](https://www.conventionalcommits.org/):
+
+    <type>[(scope)]: <short summary>
+
+    [optional longer body]
+
+Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`,
+`build`, `ci`, `chore`. Mark a breaking change with `!` after the
+type/scope (e.g. `fix!:`) or a `BREAKING CHANGE:` footer.
+
+This isn't just a style preference: it's what will let us generate
+release notes and changelogs straight from the commit history with
+standard tooling, instead of writing them by hand for every release.
+
 ## Pull Request Checklist
 
 - Keep the PR focused on one change; see "One Outstanding PR per
   Contributor" and "Duplicating Code" above.
 - Rebase on top of `master` and keep history linear — no merge
   commits.
+- Format commits following "Commit Messages" above.
 - Make sure `scripts/pre-push` passes (see `DEVELOPMENT.md`).
 - Describe what the PR does and why in its description; link the
   issue it addresses, if there is one.
