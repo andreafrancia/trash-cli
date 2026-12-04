@@ -1,3 +1,5 @@
+from typing import Iterable
+
 from trashcli.fslib.protocols.volumes_fs import VolumesFs
 
 
@@ -12,5 +14,5 @@ class FakeVolumesFs2(VolumesFs):
     def set_volumes(self, volumes_list):
         self.volumes_list = volumes_list
 
-    def list_mount_points(self):
+    def list_mount_points(self):  # type: () -> Iterable[str]
         return self.volumes_list

@@ -60,7 +60,7 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
     def getcwd_as_realpath(self):  # type: () -> str
         return os.path.join('/', self.cwd)
 
-    def list_mount_points(self):
+    def list_mount_points(self):  # type: () -> Iterable[str]
         return self.volumes
 
     def ls_existing(self, paths):
