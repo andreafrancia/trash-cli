@@ -1,10 +1,17 @@
 # Copyright (C) 2011-2021 Andrea Francia Bereguardo(PV) Italy
+from trashcli.compat import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Callable, IO
+
 from trashcli.compat import Protocol
 
 from trashcli.fslib.protocols.read_file import ReadFile
 from trashcli.fslib.protocols.remove_file2 import RemoveFile2
 from trashcli.fslib.protocols.remove_file_if_exists import RemoveFileIfExists
 from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
+from trashcli.fslib.protocols.volumes_listing import VolumesListing
+from trashcli.lib.environ import Environ
 from trashcli.lib.single_user_info_provider import SingleUserInfoProvider
 from trashcli.rm.cleanable_trashcan import CleanableTrashcan
 from trashcli.rm.filter import Filter
@@ -24,10 +31,10 @@ class RmFileSystemReader(ReadFile,
 
 class RmCmd:
     def __init__(self,
-                 environ,
-                 getuid,
-                 volumes_listing,
-                 stderr,
+                 environ,  # type: Environ
+                 getuid,  # type: Callable[[], int]
+                 volumes_listing,  # type: VolumesListing
+                 stderr,  # type: IO[str]
                  file_reader,  # type: RmFileSystemReader
                  ):
         self.environ = environ
@@ -36,7 +43,7 @@ class RmCmd:
         self.stderr = stderr
         self.file_reader = file_reader
 
-    def run(self, argv, uid):
+    def run(self, argv, uid):  # type: (list, int) -> None
         args = argv[1:]
         self.exit_code = 0
 
@@ -73,11 +80,11 @@ class RmCmd:
                             trashcan.delete_trash_info_and_backup_copy(
                                 info_file)
 
-    def unable_to_parse_path(self, trashinfo):
+    def unable_to_parse_path(self, trashinfo): # type: (str) -> None
         self.report_error('{}: unable to parse \'Path\''.format(trashinfo))
 
-    def report_error(self, error_msg):
+    def report_error(self, error_msg):  # type: (str) -> None
         self.print_err('trash-rm: {}'.format(error_msg))
 
-    def print_err(self, msg):
+    def print_err(self, msg):  # type: (str) -> None
         self.stderr.write(msg + '\n')
