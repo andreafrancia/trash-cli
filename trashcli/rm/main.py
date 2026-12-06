@@ -4,9 +4,8 @@ import sys
 from trashcli.compat import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import Iterable, List
+    from typing import List
 
-from trashcli.fslib.real.real_entries_if_dir_exists import RealEntriesIfDirExists
 from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.real.real_fs import RealFs
 from trashcli.fslib.real.real_is_sym_link import RealIsSymLink
@@ -42,9 +41,6 @@ class RealRmFileSystemReader(RmFileSystemReader,
 
     def path_exists(self, path):  # type: (str) -> bool
         return self.fs.path_exists(path)
-
-    def entries_if_dir_exists(self, path):  # type: (str) -> Iterable[str]
-        return RealEntriesIfDirExists(self.fs).entries_if_dir_exists(path)
 
     def path_isdir(self, path):  # type: (str) -> bool
         return self.fs.path_isdir(path)

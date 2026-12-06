@@ -331,11 +331,6 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
     def remove_file_if_exists(self, path):
         self.remove_file(path)
 
-    def entries_if_dir_exists(self, path):  # type: (str) -> Iterable[str]
-        if self.path_exists(path):
-            for entry in self.listdir(path):
-                yield entry
-
     def shutil_move(self, src, dst):  # type: (str, str) -> None
         basename, entry = self._pop_entry_from_dir(src)
 

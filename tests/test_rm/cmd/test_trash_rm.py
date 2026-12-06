@@ -13,7 +13,6 @@ class TestTrashRmCmdRun:
         self.file_reader = Mock([])
         self.file_reader.path_exists = Mock([], return_value=None)
         self.file_reader.path_isdir = Mock([], return_value=False)
-        self.file_reader.entries_if_dir_exists = Mock([], return_value=[])
         self.environ = {}
         self.getuid = lambda: '111'
         self.cmd = RmCmd(self.environ,
