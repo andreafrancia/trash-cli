@@ -1,5 +1,4 @@
-from trashcli.fslib.real.real_entries_if_dir_exists import \
-    RealEntriesIfDirExists
+from trashcli.fslib.listdir_if_exists import listdir_if_exists
 
 from tests.support.put.real_and_fake_env import env, real_and_fake
 
@@ -19,6 +18,3 @@ class TestEntriesIfDirExistsLikeRealFs:
     @real_and_fake()
     def test_entries_of_a_missing_dir_are_empty(self, env):
         assert list(listdir_if_exists(env.fs, env.path('missing'))) == []
-
-def listdir_if_exists(fs, path):
-    return RealEntriesIfDirExists(fs).entries_if_dir_exists(path)

@@ -22,6 +22,6 @@ class RealEntriesIfDirExists(EntriesIfDirExists):
         self.fs = fs
 
     def entries_if_dir_exists(self, path):  # type: (str) -> Iterable[str]
-        if self.fs.path_exists(path):
-            for entry in self.fs.listdir(path):
-                yield entry
+        from trashcli.fslib.listdir_if_exists import listdir_if_exists
+
+        return listdir_if_exists(self.fs, path)
