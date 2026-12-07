@@ -3,7 +3,6 @@ import pytest
 from tests.support.fakes.fake_trash_dir import FakeTrashDir
 from tests.support.dirs.temp_dir import temp_dir_fixture
 from tests.support.fs_fixture import real_fs_fixture
-from trashcli.fslib.file_system_reader import FileSystemReader
 from trashcli.rm.list_trashinfo import ListTrashinfos
 
 fs = real_fs_fixture
@@ -16,7 +15,7 @@ class TestListTrashinfos:
         self.tmp_dir = temp_dir
         self.trash_dir = temp_dir / 'Trash'
         self.fake_trash_dir = FakeTrashDir(self.trash_dir, fs)
-        self.listing = ListTrashinfos.make(FileSystemReader(fs), FileSystemReader(fs))
+        self.listing = ListTrashinfos.make(fs, fs)
 
     def test_absolute_path(self):
         self.fake_trash_dir.add_trashinfo_basename_path('a', '/foo')

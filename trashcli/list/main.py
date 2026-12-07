@@ -3,7 +3,6 @@ import os
 import sys
 
 import trashcli.trash
-from trashcli.fslib.file_system_reader import FileSystemReader
 from trashcli.fslib.real.real_fs import RealFs
 from trashcli.fslib.real.real_volumes_listing import RealVolumesListing
 from trashcli.fstab.real.real_df_command import RealDfCommand
@@ -21,7 +20,7 @@ def main():
         uid=os.getuid(),
         volumes=fs,
         dir_reader=fs,
-        file_reader=FileSystemReader(fs),
+        file_reader=fs,
         content_reader=fs,
         version=trashcli.trash.version,
         disk_partitions_fs=RealDiskPartitionsFs(),
