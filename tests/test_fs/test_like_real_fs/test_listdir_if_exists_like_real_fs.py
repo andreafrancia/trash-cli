@@ -1,6 +1,6 @@
-from trashcli.fslib.listdir_if_exists import listdir_if_exists
 
 from tests.support.put.real_and_fake_env import env, real_and_fake
+from trashcli.lib.trash_dir_reader import listdir_if_exists
 
 env = env  # the fixture, imported from its module
 
