@@ -1,3 +1,6 @@
+# typing.TYPE_CHECKING is not present in older Python version.
+TYPE_CHECKING = False
+
 try:
     from typing import Protocol
 except ImportError as e:
