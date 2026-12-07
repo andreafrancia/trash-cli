@@ -9,7 +9,6 @@ from tests.support.fakes.fake_trash_dir import FakeTrashDir
 from tests.support.fakes.stub_volume_of import StubVolumeOfFs
 from tests.support.fs_fixture import FsFixture
 from tests.support.fake_fs.fake_volumes_listing import FakeVolumesListing
-from trashcli.fslib.real.real_dir_reader_fs import RealDirReaderFs
 from trashcli.list.list_cmd import ListCmd
 from tests.test_list.cmd.support.run_result import RunResult
 
@@ -49,7 +48,7 @@ class TrashListUser:
             volumes_listing=self.fake_volumes,
             uid=self.fake_uid,
             volumes=StubVolumeOfFs(),
-            dir_reader=RealDirReaderFs(self.fs),
+            dir_reader=self.fs,
             file_reader=self.fs,
             content_reader=self.fs,
             version=self.version,

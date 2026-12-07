@@ -12,7 +12,6 @@ from tests.support.fs.unreadable import unreadable_fixture, Unreadable
 from tests.support.fs_fixture import fake_fs_fixture
 from trashcli.empty.empty_cmd import EmptyCmd
 from trashcli.empty.existing_file_remover import ExistingFileRemover
-from trashcli.empty.file_system_dir_reader import FileSystemDirReader
 from trashcli.fslib.protocols.fs import Fs
 
 fs = fake_fs_fixture
@@ -38,7 +37,7 @@ class TestTrashEmptyCmdFakeFs:
             file_reader=fs,
             file_remover=ExistingFileRemover(fs),
             content_reader=fs,
-            dir_reader=FileSystemDirReader(fs),
+            dir_reader=fs,
             version='unused',
             volumes=StubVolumeOfFs()
         )

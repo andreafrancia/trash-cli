@@ -7,7 +7,6 @@ from tests.support.fakes.stub_volume_of import StubVolumeOfFs
 from tests.support.fs_fixture import FsFixture
 from trashcli.empty.empty_cmd import EmptyCmd
 from trashcli.empty.existing_file_remover import ExistingFileRemover
-from trashcli.empty.file_system_dir_reader import FileSystemDirReader
 from tests.support.put.fake_fs.fake_fs import FakeFs
 
 
@@ -29,7 +28,7 @@ class TestEmptyCmdFakeWithMultipleVolumesFs:
             file_reader=self.fs,
             file_remover=ExistingFileRemover(self.fs),
             content_reader=self.fs,
-            dir_reader=FileSystemDirReader(self.fs),
+            dir_reader=self.fs,
             version='unused',
             volumes=StubVolumeOfFs(),
         )

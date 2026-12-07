@@ -9,7 +9,6 @@ from trashcli import trash
 from trashcli.empty.empty_cmd import EmptyCmd
 from trashcli.fslib.protocols.read_file import ReadFile
 from trashcli.empty.existing_file_remover import ExistingFileRemover
-from trashcli.empty.file_system_dir_reader import FileSystemDirReader
 from trashcli.fslib.real.real_fs import RealFs
 from trashcli.fslib.real.real_volumes_listing import RealVolumesListing
 
@@ -28,7 +27,7 @@ def main():
                          file_reader=fs,
                          file_remover=ExistingFileRemover(fs),
                          content_reader=fs,
-                         dir_reader=FileSystemDirReader(fs),
+                         dir_reader=fs,
                          version=trash.version,
                          volumes=fs)
     return empty_cmd.run_cmd(sys.argv[1:], os.environ, os.getuid())

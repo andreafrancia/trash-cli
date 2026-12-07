@@ -4,7 +4,6 @@ import sys
 
 import trashcli.trash
 from trashcli.fslib.file_system_reader import FileSystemReader
-from trashcli.fslib.real.real_dir_reader_fs import RealDirReaderFs
 from trashcli.fslib.real.real_fs import RealFs
 from trashcli.fslib.real.real_volumes_listing import RealVolumesListing
 from trashcli.fstab.real.real_df_command import RealDfCommand
@@ -21,7 +20,7 @@ def main():
         volumes_listing=RealVolumesListing(),
         uid=os.getuid(),
         volumes=fs,
-        dir_reader=RealDirReaderFs(fs),
+        dir_reader=fs,
         file_reader=FileSystemReader(fs),
         content_reader=fs,
         version=trashcli.trash.version,
