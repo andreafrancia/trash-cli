@@ -10,6 +10,7 @@ from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.real.real_fs import RealFs
 
 from trashcli.fslib.fs_remove_file2 import FsRemoveFile2
+from trashcli.fslib.rm import remove_or_rmtree
 
 
 class FsFixture:
@@ -70,7 +71,7 @@ class FsFixture:
 
     def require_empty_dir(self, path):
         if self.fs.path_exists(path):
-            self.fs.remove_file(path)
+            remove_or_rmtree(self.fs, path)
         self.make_dirs(path)
         self.check_empty_dir(path)
 

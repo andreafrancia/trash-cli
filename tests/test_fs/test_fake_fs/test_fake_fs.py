@@ -3,6 +3,7 @@ import pytest
 from tests.support.capture_error import capture_error
 from tests.support.put.fake_fs.fake_fs import FakeFs
 from tests.support.put.format_mode import format_mode
+from trashcli.fslib.rm import remove_or_rmtree
 
 
 class TestFakeFs:
@@ -56,9 +57,9 @@ class TestFakeFs:
 
         assert self.fs.path_exists("/foo") is True
 
-    def test_remove_file(self):
+    def test_remove_or_rmtree(self):
         self.fs.write_file("/foo")
-        self.fs.remove_file("/foo")
+        remove_or_rmtree(self.fs, "/foo")
 
         assert self.fs.path_exists("/foo") is False
 

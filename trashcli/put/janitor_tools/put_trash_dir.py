@@ -1,6 +1,7 @@
 import os.path
 from typing import NamedTuple
 
+from trashcli.fslib.rm import remove_or_rmtree
 from trashcli.put.core.either import Either
 from trashcli.put.core.either import Left
 from trashcli.put.core.either import Right
@@ -41,8 +42,8 @@ class PutTrashDir:
             # original, so drop the copy here to guarantee no unremovable
             # file is left in the trash.
             if self.fs.path_lexists(paths.backup_copy_path):
-                self.fs.remove_file(paths.backup_copy_path)
-            self.fs.remove_file(paths.trashinfo_path)
+                remove_or_rmtree(self.fs, paths.backup_copy_path)
+            remove_or_rmtree(self.fs, paths.trashinfo_path)
             unable = UnableToMoveFileToTrash(error) # type: FailureReason
             return Left(unable)
 

@@ -37,10 +37,13 @@ class RestoreFs(Protocol):
     def read_file(self, path):  # type: (str) -> str
         raise NotImplementedError
 
-    def remove_file(self, path):  # type: (str) -> None
+    def remove(self, path):  # type: (str) -> None
         raise NotImplementedError
 
     def shutil_move(self, src, dst):  # type: (str, str) -> None
+        raise NotImplementedError
+
+    def shutil_rmtree(self, path):  # type: (str) -> None
         raise NotImplementedError
 
     def volume_of(self, path):  # type: (str) -> str

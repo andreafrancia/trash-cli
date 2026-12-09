@@ -78,10 +78,6 @@ class Fs(Protocol):
         raise NotImplementedError
 
     @abstractmethod
-    def remove_file(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    @abstractmethod
     def remove(self, path):  # type: (str) -> None
         raise NotImplementedError
 

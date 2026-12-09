@@ -1,4 +1,5 @@
 from tests.support.put.real_and_fake_env import env, real_and_fake
+from trashcli.fslib.rm import remove_or_rmtree
 
 env = env  # the fixture, imported from its module
 
@@ -89,7 +90,7 @@ class TestSymlinksLikeRealFs:
         env.fs.write_file(env.path('file'), 'contents')
         env.fs.symlink('file', env.path('link'))
 
-        env.fs.remove_file(env.path('link'))
+        remove_or_rmtree(env.fs, env.path('link'))
 
         assert env.fs.path_lexists(env.path('link')) is False
         assert env.fs.read_file(env.path('file')) == 'contents'

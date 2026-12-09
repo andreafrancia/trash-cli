@@ -1,5 +1,6 @@
 import os
 
+from trashcli.fslib.rm import remove_or_rmtree
 from trashcli.restore.fs.protocols.path_reader_fs import PathReaderFs
 from trashcli.restore.fs.protocols.restore_writer_fs import RestoreWriterFs
 from trashcli.restore.trashed_file import TrashedFile
@@ -26,4 +27,4 @@ class Restorer:
                 'Refusing to overwrite existing file "%s".' % os.path.basename(dest))
         self.write_fs.mkdirs(os.path.dirname(dest))
         self.write_fs.shutil_move(trashed_file.original_file, dest)
-        self.write_fs.remove_file(trashed_file.info_file)
+        remove_or_rmtree(self.write_fs, trashed_file.info_file)
