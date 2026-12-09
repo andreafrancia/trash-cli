@@ -16,6 +16,7 @@ class Unreadable:
         self._unreadable = []  # type: List[str]
 
     def chmod(self, path, mode):  # type: (str, Union[str, int]) -> None
+        self._raise_on_symlink(path)
         self._unreadable.append(path)
         mode_bits = mode if isinstance(mode, int) else perms_to_int(mode)
         self.fs.chmod(path, mode_bits)
@@ -23,9 +24,24 @@ class Unreadable:
     def make_unreadable(self, path):  # type: (str) -> None
         self.chmod(path, 0o000)
 
-    def make_readable(self):  # type: () -> None
+    def make_readable(self,  # type: Unreadable
+                      ):  # type: (...) -> None
         for path in self._unreadable:
+            if not self.fs.path_lexists(path):
+                continue  # no need to change permissions if already removed
+            self._raise_on_symlink(path)
             self.fs.chmod(path, 0o700)
+
+    def _raise_on_symlink(self, path):
+        if self.fs.is_symlink(path):
+            raise self._symlink_are_not_supported(path)
+
+    @classmethod
+    def _symlink_are_not_supported(cls, path):
+        return ValueError(
+            "Symlinks are not supported by {}: {}".
+            format(cls, path)
+        )
 
 
 def _unreadable(fs, temp_dir):  # type: (Fs, MyPath) -> Iterable[Unreadable]
