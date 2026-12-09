@@ -136,6 +136,10 @@ class Fs(Protocol):
         raise NotImplementedError
 
     @abstractmethod
+    def is_lstat_permission_denied(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    @abstractmethod
     def listdir(self, path):  # type: (str) -> List[str]
         raise NotImplementedError
 

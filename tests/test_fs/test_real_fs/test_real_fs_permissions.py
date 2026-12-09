@@ -62,3 +62,35 @@ class TestRealFsPermissions:
                 self.tmp_dir / 'dir' / 'file') is False
         finally:
             self.fs.chmod(self.tmp_dir / 'dir', 0o755)
+
+    def test_is_lstat_permission_denied_for_normal_and_missing_files(self):
+        self.fs.write_file(self.tmp_dir / 'file', 'content')
+
+        assert self.fs.is_lstat_permission_denied(
+            self.tmp_dir / 'file') is False
+        assert self.fs.is_lstat_permission_denied(
+            self.tmp_dir / 'missing') is False
+
+    def test_is_lstat_permission_denied_when_parent_is_000(self):
+        self.fs.mkdir(self.tmp_dir / 'dir')
+        self.fs.write_file(self.tmp_dir / 'dir' / 'file', 'content')
+        self.fs.chmod(self.tmp_dir / 'dir', 0o000)
+
+        try:
+            assert self.fs.is_lstat_permission_denied(
+                self.tmp_dir / 'dir') is False
+            assert self.fs.is_lstat_permission_denied(
+                self.tmp_dir / 'dir' / 'file') is True
+        finally:
+            self.fs.chmod(self.tmp_dir / 'dir', 0o755)
+
+    def test_is_lstat_permission_denied_when_parent_is_600(self):
+        self.fs.mkdir(self.tmp_dir / 'dir')
+        self.fs.write_file(self.tmp_dir / 'dir' / 'file', 'content')
+        self.fs.chmod(self.tmp_dir / 'dir', 0o600)
+
+        try:
+            assert self.fs.is_lstat_permission_denied(
+                self.tmp_dir / 'dir' / 'file') is True
+        finally:
+            self.fs.chmod(self.tmp_dir / 'dir', 0o755)

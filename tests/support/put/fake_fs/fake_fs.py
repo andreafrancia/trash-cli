@@ -253,6 +253,8 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
                             else Stickiness.not_sticky)
 
     def path_isdir(self, path):  # type: (str) -> bool
+        if self._is_stat_permission_denied(path, follow_last_link=True):
+            return False
         try:
             entity = self.get_entity_at(path)
         except MyFileNotFoundError:
@@ -260,6 +262,8 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         return isinstance(entity, Directory)
 
     def path_exists(self, path):  # type: (str) -> bool
+        if self._is_stat_permission_denied(path, follow_last_link=True):
+            return False
         try:
             self.get_entity_at(path)
             return True
@@ -350,6 +354,8 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         return basename, entry
 
     def is_symlink(self, path):
+        if self.is_lstat_permission_denied(path):
+            return False
         try:
             entry = self._find_entry(path)
         except MyFileNotFoundError:
@@ -421,6 +427,8 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         self.cwd = path
 
     def path_isfile(self, path):
+        if self._is_stat_permission_denied(path, follow_last_link=True):
+            return False
         try:
             file = self.get_entity_at(path)
         except MyFileNotFoundError:
@@ -461,6 +469,8 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
                     yield x
 
     def path_lexists(self, path):  # type: (str) -> bool
+        if self.is_lstat_permission_denied(path):
+            return False
         path = self._join_cwd(path)
         try:
             self._get_entry_at(path)
@@ -468,6 +478,40 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
             return False
         else:
             return True
+
+    def is_lstat_permission_denied(self, path):  # type: (str) -> bool
+        return self._is_stat_permission_denied(path, follow_last_link=False)
+
+    def _is_stat_permission_denied(self,
+                                   path,  # type: str
+                                   follow_last_link,  # type: bool
+                                   ):  # type: (...) -> bool
+        if not path:
+            return False
+        follow_last = follow_last_link or path.endswith('/')
+        path = self._join_cwd(path)
+        for _ in range(MAX_SYMLINKS_TO_FOLLOW):
+            components = [c for c in path.split('/') if c]
+            inode = self.root_inode
+            for index, component in enumerate(components):
+                if not isinstance(inode.entity, Directory):
+                    return False
+                if (inode.mode & 0o100) == 0:
+                    return True
+                try:
+                    inode = inode.directory().get_entry(component, path, self)
+                except MyFileNotFoundError:
+                    return False
+                is_last = index == len(components) - 1
+                if isinstance(inode.entity, SymLink) and (
+                        follow_last or not is_last):
+                    parent = '/' + '/'.join(components[:index])
+                    rest = components[index + 1:]
+                    path = os.path.join(parent, inode.entity.dest, *rest)
+                    break
+            else:
+                return False
+        return False
 
     def find_all(self):
         """Lists the paths of everything in the fake file system.

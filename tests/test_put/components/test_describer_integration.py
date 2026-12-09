@@ -55,3 +55,39 @@ class TestDescriber:
         assert not fs.path_exists(temp_dir / 'non-existent')
 
         assert "non existent" == self.describer.describe(temp_dir / 'non-existent')
+
+    def test_name_for_file_in_000_dir(self, fs, fsx, temp_dir):
+        locked = temp_dir / 'locked'
+        fsx.require_empty_dir(locked)
+        fsx.make_file(locked / 'file', 'contents')
+        fs.chmod(locked, 0o000)
+
+        try:
+            assert "not accessible" == self.describer.describe(locked / 'file')
+            assert "directory" == self.describer.describe(locked)
+        finally:
+            fs.chmod(locked, 0o755)
+
+    def test_name_for_file_in_600_dir(self, fs, fsx, temp_dir):
+        locked = temp_dir / 'locked'
+        fsx.require_empty_dir(locked)
+        fsx.make_file(locked / 'file', 'contents')
+        fs.chmod(locked, 0o600)
+
+        try:
+            assert "not accessible" == self.describer.describe(locked / 'file')
+        finally:
+            fs.chmod(locked, 0o755)
+
+    def test_name_for_symlink_pointing_into_000_dir(self, fs, fsx, temp_dir):
+        locked = temp_dir / 'locked'
+        fsx.require_empty_dir(locked)
+        fsx.make_file(locked / 'file', 'contents')
+        fs.symlink(locked / 'file', temp_dir / 'symlink')
+        fs.chmod(locked, 0o000)
+
+        try:
+            assert "symbolic link" == self.describer.describe(
+                temp_dir / 'symlink')
+        finally:
+            fs.chmod(locked, 0o755)
