@@ -25,7 +25,7 @@ class SupportFs(object):
         return [self.existence_of_single(p) for p in paths]
 
     def existence_of_single(self,  # type: Self
-                            path,  # type: MyPath
+                            path,  # type: str
                             ):  # type: (...) -> str
         path = self.base_dir / path
         existence = self.fs.path_exists(path)
