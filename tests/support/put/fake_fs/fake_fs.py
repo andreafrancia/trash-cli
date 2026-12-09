@@ -15,6 +15,7 @@ from tests.support.put.format_mode import format_mode
 from tests.support.put.my_file_not_found_error import MyFileNotFoundError
 from trashcli.fslib.protocols.is_sticky_dir import IsStickyDir
 from trashcli.fslib.protocols.is_sym_link import IsSymLink
+from trashcli.fslib.rm import remove_or_rmtree
 from trashcli.put.check_cast import check_cast
 from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
 from trashcli.fslib.protocols.fs import Fs
@@ -115,7 +116,7 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         followed. The last component is followed only if follow_last_link is
         True (stat() semantic: exists, isdir, isfile, read, ...); otherwise
         the INode of the link itself is returned (lstat() semantic: islink,
-        lexists, readlink, remove_file, ...).
+        lexists, readlink, remove, ...).
 
         To follow a link the path is rewritten, replacing the components up to
         and including the link with its target (resolved against the link's
@@ -266,11 +267,6 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         except MyFileNotFoundError:
             return False
 
-    def remove_file(self, path):
-        # like RealFs.remove_file(), a missing path is ignored
-        if self.path_lexists(path):
-            self._remove_entry(path)
-
     def rmdir(self, path):  # type: (str) -> None
         """Like os.rmdir(): the dir must be empty"""
         inode = self._lookup_or_enoent(path, follow_last_link=False)
@@ -329,7 +325,7 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         self._remove_entry(path)
 
     def remove_file_if_exists(self, path):
-        self.remove_file(path)
+        remove_or_rmtree(self, path)
 
     def shutil_move(self, src, dst):  # type: (str, str) -> None
         basename, entry = self._pop_entry_from_dir(src)

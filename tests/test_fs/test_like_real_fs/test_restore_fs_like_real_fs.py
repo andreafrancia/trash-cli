@@ -2,6 +2,7 @@ import os
 
 from trashcli.fslib.listdir_with_complete_path import listdir_with_complete_path
 from tests.support.put.real_and_fake_env import env, real_and_fake
+from trashcli.fslib.rm import remove_or_rmtree
 
 env = env  # the fixture, imported from its module
 
@@ -55,14 +56,14 @@ class TestRestoreFsLikeRealFs:
         assert env.fs.path_isdir(env.path('a/b/c')) is True
 
     @real_and_fake()
-    def test_move_and_remove_file(self, env):
+    def test_move_and_remove_or_rmtree(self, env):
         env.fs.write_file(env.path('file'), 'contents')
 
         env.fs.shutil_move(env.path('file'), env.path('moved'))
 
         assert env.fs.path_lexists(env.path('file')) is False
         assert env.fs.read_file(env.path('moved')) == 'contents'
-        env.fs.remove_file(env.path('moved'))
+        remove_or_rmtree(env.fs, env.path('moved'))
         assert env.fs.path_lexists(env.path('moved')) is False
 
     @real_and_fake()
