@@ -25,6 +25,16 @@ class TestSupportFs:
         assert support_fs.existence_of('a') == ['/a: exists']
         assert support_fs.existence_of('b') == ['/b: does not exist']
 
+    def test_existence_of__reports_a_dangling_symlink_as_existing(self):
+        fs = FakeFs()
+        base_dir = MyPath('/x', fs)
+        support_fs = SupportFs(fs, base_dir)
+
+        support_fs.mkdirs()
+        support_fs.symlink_rel('missing-target', 'dangling')
+
+        assert support_fs.existence_of('dangling') == ['/dangling: exists']
+
     def test_existence_of__uses_the_fs(self):
         fs = FakeFs()
         base_dir = MyPath('/x', fs)

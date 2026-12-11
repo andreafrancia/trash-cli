@@ -22,13 +22,19 @@ class SupportFs(object):
 
     def existence_of(self,  # type: Self
                      *paths):
+        """Tell, for each path, whether an object is present at that path.
+
+        A dangling symlink counts as present, so this uses Fs.path_lexists
+        (does not follow symlinks) and not Fs.path_exists, which would
+        report it as missing.
+        """
         return [self._existence_of_single(p) for p in paths]
 
     def _existence_of_single(self,  # type: Self
                              path,  # type: str
                              ):  # type: (...) -> str
         path = self.base_dir / path
-        existence = self.fs.path_exists(path)
+        existence = self.fs.path_lexists(path)
         existence_message = {
             True: "exists",
             False: "does not exist"
