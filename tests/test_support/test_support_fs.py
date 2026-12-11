@@ -14,7 +14,7 @@ class TestSupportFs:
 
         assert support_fs.read('a') == 'content of a'
 
-    def test_existence_of_single__reports_relative_to_base_dir(self):
+    def test_existence_of__reports_relative_to_base_dir(self):
         fs = FakeFs()
         base_dir = MyPath('/x', fs)
         support_fs = SupportFs(fs, base_dir)
@@ -22,8 +22,8 @@ class TestSupportFs:
         support_fs.mkdirs()
         support_fs.write_file('a', 'content of a')
 
-        assert support_fs.existence_of_single('a') == '/a: exists'
-        assert support_fs.existence_of_single('b') == '/b: does not exist'
+        assert support_fs.existence_of('a') == ['/a: exists']
+        assert support_fs.existence_of('b') == ['/b: does not exist']
 
     def test_existence_of__uses_the_fs(self):
         fs = FakeFs()
