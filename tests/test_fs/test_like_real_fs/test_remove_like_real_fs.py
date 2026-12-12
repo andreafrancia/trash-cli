@@ -3,7 +3,9 @@ import errno
 import pytest
 
 from tests.support.fs.env_fixtures import env_fixtures
-from tests.support.put.real_and_fake_env import env, real_and_fake
+from tests.support.fs.unreadable import Unreadable
+from tests.support.put.real_and_fake_env import env, real_and_fake, Env
+from trashcli.fslib.protocols.fs import Fs
 
 env = env  # the fixture, imported from its module
 fs = env_fixtures.fs_fixture
@@ -14,6 +16,7 @@ unreadable = env_fixtures.unreadable_fixture
 class TestRemoveLikeRealFs:
     @real_and_fake()
     def test_removes_a_file(self, env, fs):
+        # type: (Env, Fs) -> None
         fs.write_file(env.path('file'), 'a')
 
         fs.remove(env.path('file'))
@@ -22,6 +25,7 @@ class TestRemoveLikeRealFs:
 
     @real_and_fake()
     def test_removes_a_symlink_not_its_target(self, env, fs):
+        # type: (Env, Fs) -> None
         fs.write_file(env.path('target'), 'a')
         fs.symlink(env.path('target'), env.path('link'))
 
@@ -32,6 +36,7 @@ class TestRemoveLikeRealFs:
 
     @real_and_fake()
     def test_removes_a_dangling_symlink(self, env, fs):
+        # type: (Env, Fs) -> None
         fs.symlink('missing-target', env.path('link'))
 
         fs.remove(env.path('link'))
@@ -40,6 +45,7 @@ class TestRemoveLikeRealFs:
 
     @real_and_fake()
     def test_fails_on_a_missing_path(self, env, fs):
+        # type: (Env, Fs) -> None
         with pytest.raises(OSError) as excinfo:
             fs.remove(env.path('missing'))
 
@@ -47,6 +53,7 @@ class TestRemoveLikeRealFs:
 
     @real_and_fake()
     def test_fails_on_a_dir_and_leaves_it(self, env, fs):
+        # type: (Env, Fs) -> None
         fs.mkdir(env.path('dir'))
 
         with pytest.raises(OSError):
@@ -56,6 +63,7 @@ class TestRemoveLikeRealFs:
 
     @real_and_fake()
     def test_does_not_touch_the_other_entries(self, env, fs):
+        # type: (Env, Fs) -> None
         fs.write_file(env.path('a'), 'a')
         fs.write_file(env.path('b'), 'b')
 
@@ -66,37 +74,35 @@ class TestRemoveLikeRealFs:
     # to unlink an entry the parent dir needs write and search permissions
     @real_and_fake()
     def test_fails_when_the_parent_is_not_writable(self, env, fs, unreadable):
+        # type: (Env, Fs, Unreadable) -> None
         fs.mkdir(env.path('parent'))
         fs.write_file(env.path('parent/file'), 'a')
-        fs.chmod(env.path('parent'), 0o500)
+        unreadable.chmod(env.path('parent'), 'r-x')
 
-        try:
-            with pytest.raises(OSError) as excinfo:
-                fs.remove(env.path('parent/file'))
+        with pytest.raises(OSError) as excinfo:
+            fs.remove(env.path('parent/file'))
 
-            assert excinfo.value.errno == errno.EACCES
-            assert fs.path_lexists(env.path('parent/file')) is True
-        finally:
-            fs.chmod(env.path('parent'), 0o700)
+        assert excinfo.value.errno == errno.EACCES
+        assert fs.path_lexists(env.path('parent/file')) is True
 
     @real_and_fake()
-    def test_fails_when_the_parent_is_not_searchable(self, env, fs):
+    def test_fails_when_the_parent_is_not_searchable(self, env, fs, unreadable):
+        # type: (Env, Fs, Unreadable) -> None
         fs.mkdir(env.path('parent'))
         fs.write_file(env.path('parent/file'), 'a')
-        fs.chmod(env.path('parent'), 0o600)
+        unreadable.chmod(env.path('parent'), 'rw-')
 
-        try:
-            with pytest.raises(OSError) as excinfo:
-                fs.remove(env.path('parent/file'))
+        with pytest.raises(OSError) as excinfo:
+            fs.remove(env.path('parent/file'))
 
-            assert excinfo.value.errno == errno.EACCES
-        finally:
-            fs.chmod(env.path('parent'), 0o700)
+        assert excinfo.value.errno == errno.EACCES
 
     @real_and_fake()
-    def test_the_permissions_of_the_file_itself_do_not_matter(self, env, fs):
+    def test_the_permissions_of_the_file_itself_do_not_matter(
+            self, env, fs, unreadable):
+        # type: (Env, Fs, Unreadable) -> None
         fs.write_file(env.path('file'), 'a')
-        fs.chmod(env.path('file'), 0o000)
+        unreadable.chmod(env.path('file'), '---')
 
         fs.remove(env.path('file'))
 
