@@ -277,8 +277,18 @@ Thanks
 ------
 Thanks to `project contributors`_.
 
+Sponsor
+-------
+Code review on trash-cli's pull requests is sponsored by `CodeRabbit`_.
+
+.. image:: https://www.coderabbit.ai/content/assets/orange-typemark.svg
+   :alt: CodeRabbit
+   :width: 240
+   :target: https://www.coderabbit.ai
+
 .. |Downloads| image:: https://img.shields.io/pypi/dm/trash-cli
 .. _简体中文: https://github.com/andreafrancia/trash-cli/blob/master/README_zh-CN.rst
 .. _project contributors: https://github.com/andreafrancia/trash-cli/graphs/contributors
+.. _CodeRabbit: https://www.coderabbit.ai
 .. _pipx: https://pypa.github.io/pipx/
 .. _DEVELOPMENT.md: https://github.com/andreafrancia/trash-cli/blob/master/DEVELOPMENT.md
