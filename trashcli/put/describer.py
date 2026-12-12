@@ -15,6 +15,7 @@ class Describer:
          - "'..' directory"
          - "regular file"
          - "regular empty file"
+         - "not accessible"
          - "non existent"
          - "entry"
         """
@@ -37,6 +38,8 @@ class Describer:
                 return 'regular empty file'
             else:
                 return 'regular file'
+        elif self.fs.is_lstat_permission_denied(path):
+            return 'not accessible'
         elif not self.fs.path_exists(path):
             return 'non existent'
         else:

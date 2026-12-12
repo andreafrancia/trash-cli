@@ -45,3 +45,32 @@ class TestDescriber:
     def test_name_for_non_existent_entries(self):
 
         assert "non existent" == self.describer.describe('non-existent')
+
+    def test_name_for_file_in_unsearchable_000_dir(self):
+        self.fs.mkdir('locked')
+        self.fs.write_file('locked/file', 'contents')
+        self.fs.chmod('locked', 0o000)
+
+        assert "not accessible" == self.describer.describe('locked/file')
+        assert "not accessible" == self.describer.describe('locked/sub/file')
+
+    def test_name_for_file_in_unsearchable_600_dir(self):
+        self.fs.mkdir('locked')
+        self.fs.write_file('locked/file', 'contents')
+        self.fs.chmod('locked', 0o600)
+
+        assert "not accessible" == self.describer.describe('locked/file')
+
+    def test_name_for_unsearchable_dir_itself(self):
+        self.fs.mkdir('locked')
+        self.fs.chmod('locked', 0o000)
+
+        assert "directory" == self.describer.describe('locked')
+
+    def test_name_for_symlink_pointing_into_unsearchable_dir(self):
+        self.fs.mkdir('locked')
+        self.fs.write_file('locked/file', 'contents')
+        self.fs.symlink('/locked/file', '/symlink')
+        self.fs.chmod('locked', 0o000)
+
+        assert "symbolic link" == self.describer.describe('symlink')
