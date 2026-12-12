@@ -7,6 +7,7 @@ from tests.support.put.real_and_fake_env import env, real_and_fake
 
 env = env  # the fixture, imported from its module
 fs = env_fixtures.fs_fixture
+unreadable = env_fixtures.unreadable_fixture
 
 # Characterization of RealFs.remove (os.remove): FakeFs has to behave the same
 # way.
@@ -64,7 +65,7 @@ class TestRemoveLikeRealFs:
 
     # to unlink an entry the parent dir needs write and search permissions
     @real_and_fake()
-    def test_fails_when_the_parent_is_not_writable(self, env, fs):
+    def test_fails_when_the_parent_is_not_writable(self, env, fs, unreadable):
         fs.mkdir(env.path('parent'))
         fs.write_file(env.path('parent/file'), 'a')
         fs.chmod(env.path('parent'), 0o500)
