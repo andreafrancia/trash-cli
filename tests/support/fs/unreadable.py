@@ -10,6 +10,15 @@ from trashcli.fslib.protocols.fs import Fs
 
 
 class Unreadable:
+    """Keeps track of the permission changes made by a test, so they can be
+    undone before the temp dir is cleaned up.
+
+    It is a simple implementation, only meant to help the tests: make_readable
+    restores the paths in reverse order, so it works when the children are
+    changed before their parent. Changing a path inside a directory that is
+    already unreadable is not supported (the chmod fails).
+    """
+
     def __init__(self, fs, temp_dir):  # type: (Fs, MyPath) -> None
         self.fs = fs
         self.temp_dir = temp_dir
@@ -26,10 +35,12 @@ class Unreadable:
 
     def make_readable(self,  # type: Unreadable
                       ):  # type: (...) -> None
-        for path in self._unreadable:
+        for path in reversed(self._unreadable):
             if not self.fs.path_lexists(path):
                 continue  # no need to change permissions if already removed
             self._raise_on_symlink(path)
+            # 0o700 and not the original mode: the goal is not to restore
+            # the path as it was, but to let the temp dir clean-up remove it
             self.fs.chmod(path, 0o700)
 
     def _raise_on_symlink(self, path):
