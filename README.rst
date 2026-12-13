@@ -281,9 +281,9 @@ Sponsor
 -------
 Code review on trash-cli's pull requests is sponsored by `CodeRabbit`_.
 
-.. image:: https://www.coderabbit.ai/content/assets/orange-typemark.svg
+.. image:: https://www.coderabbit.ai/content/assets/orange-logomark.svg
    :alt: CodeRabbit
-   :width: 240
+   :width: 64
    :target: https://www.coderabbit.ai
 
 .. |Downloads| image:: https://img.shields.io/pypi/dm/trash-cli
