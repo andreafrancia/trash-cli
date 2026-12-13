@@ -2,6 +2,7 @@ import errno
 
 import pytest
 
+from tests.support.errorcodes import error_code
 from tests.support.fs.env_fixtures import env_fixtures
 from tests.support.fs.unreadable import Unreadable
 from tests.support.put.real_and_fake_env import env, real_and_fake, Env
@@ -56,9 +57,10 @@ class TestRemoveLikeRealFs:
         # type: (Env, Fs) -> None
         fs.mkdir(env.path('dir'))
 
-        with pytest.raises(OSError):
+        with pytest.raises(OSError) as excinfo:
             fs.remove(env.path('dir'))
 
+        assert error_code(excinfo) in ['EPERM', 'EISDIR']
         assert fs.path_isdir(env.path('dir')) is True
 
     @real_and_fake()
