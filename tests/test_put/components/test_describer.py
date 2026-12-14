@@ -51,15 +51,15 @@ class TestDescriber:
         self.fs.write_file('locked/file', 'contents')
         self.fs.chmod('locked', 0o000)
 
-        assert self.describer.describe('locked/file') == "non existent"  # BAD value should be "not accessible"
-        assert self.describer.describe('locked/sub/file') == "non existent"  # BAD value should be "not accessible"
+        assert self.describer.describe('locked/file') == "not accessible"
+        assert self.describer.describe('locked/sub/file') == "not accessible"
 
     def test_name_for_file_in_unsearchable_600_dir(self):
         self.fs.mkdir('locked')
         self.fs.write_file('locked/file', 'contents')
         self.fs.chmod('locked', 0o600)
 
-        assert self.describer.describe('locked/file') == "non existent"  # BAD value should be "not accessible"
+        assert self.describer.describe('locked/file') == "not accessible"
 
     def test_name_for_unsearchable_dir_itself(self):
         self.fs.mkdir('locked')

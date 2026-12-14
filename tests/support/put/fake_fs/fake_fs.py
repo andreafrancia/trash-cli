@@ -475,6 +475,9 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         else:
             return True
 
+    def is_lstat_permission_denied(self, path):  # type: (str) -> bool
+        return self._is_stat_permission_denied(path, follow_last_link=False)
+
     def _is_stat_permission_denied(self,
                                    path,  # type: str
                                    follow_last_link,  # type: bool

@@ -63,7 +63,7 @@ class TestDescriber:
         fs.chmod(locked, 0o000)
 
         try:
-            assert self.describer.describe(locked / 'file') == "non existent"  # BAD value should be "not accessible"
+            assert self.describer.describe(locked / 'file') == "not accessible"
             assert "directory" == self.describer.describe(locked)
         finally:
             fs.chmod(locked, 0o755)
@@ -75,7 +75,7 @@ class TestDescriber:
         fs.chmod(locked, 0o600)
 
         try:
-            assert self.describer.describe(locked / 'file') == "non existent"  # BAD value should be "not accessible"
+            assert self.describer.describe(locked / 'file') == "not accessible"
         finally:
             fs.chmod(locked, 0o755)
 

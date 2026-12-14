@@ -135,7 +135,7 @@ class TestPut:
 
         assert result.exit_code_and_stderr() == [
             EX_IOERR,
-            ["trash-put: cannot trash non existent '/locked/file'"]]  # BAD value should be "trash-put: cannot trash not accessible '/locked/file'"
+            ["trash-put: cannot trash not accessible '/locked/file'"]]
 
     def test_when_file_is_in_unsearchable_dir_with_force(self):
         self.fs.mkdir('/locked')
@@ -145,7 +145,9 @@ class TestPut:
         result = self.run_cmd(['trash-put', '-f', '/locked/file'],
                               {"HOME": "/home/user"}, 123)
 
-        assert result.exit_code_and_stderr() == [EX_OK, []]  # BAD value should be [EX_IOERR, ["trash-put: cannot trash not accessible '/locked/file'"]]
+        assert result.exit_code_and_stderr() == [
+            EX_IOERR,
+            ["trash-put: cannot trash not accessible '/locked/file'"]]
 
     def test_put_does_not_try_to_trash_non_existing_file(self):
         result = self.run_cmd(['trash-put', '-vvv', 'non-existing'],
