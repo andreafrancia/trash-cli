@@ -1,35 +1,29 @@
-from six import StringIO
-
-from tests.support.py2mock import Mock
+import pytest
 
 from tests.support.asserts import assert_starts_with
-from trashcli.rm.rm_cmd import RmCmd
+from tests.support.fs_fixture import fake_fs_fixture
+from tests.support.user.rm_user import RmUser
+from trashcli.compat import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from trashcli.fslib.protocols.fs import Fs
+
+fs = fake_fs_fixture
 
 class TestTrashRmCmdRun:
-    def setup_method(self):
-        self.volumes_listing = Mock()
-        self.stderr = StringIO()
-        self.file_reader = Mock([])
-        self.file_reader.path_exists = Mock([], return_value=None)
-        self.file_reader.path_isdir = Mock([], return_value=False)
-        self.environ = {}
-        self.getuid = lambda: '111'
-        self.cmd = RmCmd(self.environ,
-                         self.getuid,
-                         self.volumes_listing,
-                         self.stderr,
-                         self.file_reader)
+    @pytest.fixture(autouse=True)
+    def setup_user(self, fs):  # type: (Fs) -> None
+        self.user = RmUser(fs)
 
-    def test_without_arguments(self):
-        self.cmd.run([None], uid=None)
+    def test_without_arguments(self):  # type: () -> None
+        self.user.run_rm([])
 
-        assert_starts_with(self.stderr.getvalue(),
+        assert_starts_with(self.user.stderr,
                            'Usage:\n    trash-rm PATTERN\n\nPlease specify PATTERN.\n')
 
-    def test_without_pattern_argument(self):
-        self.volumes_listing.list_volumes.return_value = ['/vol1']
+    def test_without_pattern_argument(self):  # type: () -> None
+        self.user.add_volume('/vol1')
 
-        self.cmd.run([None, None], uid=None)
+        self.user.run_rm([''])
 
-        assert '' == self.stderr.getvalue()
+        assert '' == self.user.stderr
