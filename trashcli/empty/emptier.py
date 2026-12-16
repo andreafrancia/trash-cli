@@ -5,7 +5,7 @@ from trashcli.empty.empty_fs import EmptyFs
 
 from trashcli.empty.console import Console
 from trashcli.empty.delete_according_date import DeleteAccordingDate
-from trashcli.empty.existing_file_remover import ExistingFileRemover
+from trashcli.fslib.fs_remove_file_if_exists import FsRemoveFileIfExists
 from trashcli.lib.environ import Environ
 from trashcli.lib.path_of_backup_copy import path_of_backup_copy
 from trashcli.lib.trash_dir_reader import TrashDirReader
@@ -38,7 +38,7 @@ class Emptier:
                 if verbose:
                     self.console.print_removing(path)
                 try:
-                    ExistingFileRemover(self.fs).remove_file_if_exists(path)
+                    FsRemoveFileIfExists(self.fs).remove_file_if_exists(path)
                 except OSError:
                     self.console.print_cannot_remove_error(path)
 
