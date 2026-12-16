@@ -10,7 +10,6 @@ from tests.support.fs_fixture import real_fs_fixture
 from trashcli.fslib.real.real_fs import RealFs
 from tests.support.trash_dirs.given_trash import GivenTrash
 from trashcli.empty.empty_cmd import EmptyCmd
-from trashcli.empty.existing_file_remover import ExistingFileRemover
 from tests.support.fake_fs.fake_volumes_listing import FakeVolumesListing
 
 fs = real_fs_fixture
@@ -31,10 +30,10 @@ class TestTrashEmptyCmdReal:
             argv0='trash-empty',
             out=self.out,
             err=self.err,
+            fs=self.fs,
             volumes_listing=FakeVolumesListing(),
             now=jan_11_2001,
             file_reader=self.fs,
-            file_remover=ExistingFileRemover(self.fs),
             content_reader=self.fs,
             dir_reader=self.fs,
             version='unused',

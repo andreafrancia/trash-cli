@@ -12,7 +12,6 @@ from tests.support.fakes.stub_volume_of import StubVolumeOfFs
 from tests.support.fs_fixture import FsFixture, real_fs_fixture
 from tests.support.dirs.temp_dir import temp_dir_fixture
 from trashcli.empty.empty_cmd import EmptyCmd
-from trashcli.empty.existing_file_remover import ExistingFileRemover
 from trashcli.fslib.protocols.fs import Fs
 
 fs = real_fs_fixture
@@ -35,10 +34,10 @@ class TestEmptyCmdWithMultipleVolumesFs:
             argv0='trash-empty',
             out=StringIO(),
             err=StringIO(),
+            fs=fs,
             volumes_listing=FakeVolumesListing([self.top_dir]),
             now=jan_11_2001,
             file_reader=fs,
-            file_remover=ExistingFileRemover(fs),
             content_reader=fs,
             dir_reader=fs,
             version='unused',

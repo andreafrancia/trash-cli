@@ -2,11 +2,12 @@ import os
 from datetime import datetime
 from typing import TextIO, Callable
 
+from trashcli.empty.empty_fs import EmptyFs
+
 from trashcli.empty.clock import Clock
 from trashcli.empty.console import Console
 from trashcli.empty.empty_action import EmptyAction, EmptyActionArgs
 from trashcli.empty.errors import Errors
-from trashcli.empty.existing_file_remover import ExistingFileRemover
 from trashcli.empty.is_input_interactive import is_input_interactive
 from trashcli.empty.parser import Parser
 from trashcli.empty.print_time_action import PrintTimeAction, PrintTimeArgs
@@ -26,15 +27,14 @@ class EmptyCmd:
                  err,  # type: TextIO
                  volumes_listing,  # type: VolumesListing
                  now,  # type: Callable[[], datetime]
+                 fs,  # type: EmptyFs
                  file_reader,  # type: TopTrashDirRulesFs
                  dir_reader,  # type: DirReaderFs
                  content_reader,  # type: ReadFile
-                 file_remover,  # type: ExistingFileRemover
                  version,  # type: str
                  volumes,  # type: VolumeOfFs
                  ):
         self.volumes = volumes
-        self.file_remover = file_remover
         self.dir_reader = dir_reader
         self.file_reader = file_reader
         self.volumes_listing = volumes_listing
@@ -50,7 +50,7 @@ class EmptyCmd:
         clock = Clock(self.now, errors)
         console = Console(self.program_name, self.out, self.err)
         self.empty_action = EmptyAction(clock,
-                                        self.file_remover,
+                                        fs,
                                         self.volumes_listing,
                                         self.file_reader,
                                         self.volumes,

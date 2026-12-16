@@ -6,7 +6,6 @@ from six import StringIO
 from tests.support.fakes.stub_volume_of import StubVolumeOfFs
 from tests.support.fs_fixture import FsFixture
 from trashcli.empty.empty_cmd import EmptyCmd
-from trashcli.empty.existing_file_remover import ExistingFileRemover
 from tests.support.put.fake_fs.fake_fs import FakeFs
 
 
@@ -23,10 +22,10 @@ class TestEmptyCmdFakeWithMultipleVolumesFs:
             argv0='trash-empty',
             out=StringIO(),
             err=StringIO(),
+            fs=self.fs,
             volumes_listing=self.volumes_listing,
             now=jan_11_2001,
             file_reader=self.fs,
-            file_remover=ExistingFileRemover(self.fs),
             content_reader=self.fs,
             dir_reader=self.fs,
             version='unused',
