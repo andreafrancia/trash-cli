@@ -20,9 +20,9 @@ class Emptier:
                  fs,  # type: EmptyFs
                  ):  # type: (...) -> None
         self.console = console
-        self.file_remover = ExistingFileRemover(fs)
         self.delete_mode = delete_mode
         self.trash_dir_reader = trash_dir_reader
+        self.fs = fs
 
     def do_empty(self,
                  trash_dirs,  # type: Iterable[TrashDir]
@@ -38,7 +38,7 @@ class Emptier:
                 if verbose:
                     self.console.print_removing(path)
                 try:
-                    self.file_remover.remove_file_if_exists(path)
+                    ExistingFileRemover(self.fs).remove_file_if_exists(path)
                 except OSError:
                     self.console.print_cannot_remove_error(path)
 
