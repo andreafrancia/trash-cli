@@ -1,5 +1,7 @@
 from typing import NamedTuple, List
 
+from trashcli.compat import TYPE_CHECKING
+
 from trashcli.empty.clock import Clock
 from trashcli.empty.console import Console
 from trashcli.empty.delete_according_date import (
@@ -20,7 +22,8 @@ from trashcli.lib.my_input import RealInput
 from trashcli.lib.trash_dir_reader import TrashDirReader
 from trashcli.list.trash_dir_selector import TrashDirsSelector
 from trashcli.trash_dirs_scanner import TopTrashDirRulesFs
-
+if TYPE_CHECKING:
+    from trashcli.empty.empty_fs import EmptyFs
 
 class EmptyActionArgs(
     NamedTuple('EmptyActionArgs', [
@@ -39,7 +42,7 @@ class EmptyActionArgs(
 class EmptyAction:
     def __init__(self,
                  clock,  # type: Clock
-                 file_remover,  # type: ExistingFileRemover
+                 fs,  # type: EmptyFs
                  volumes_listing,  # type: VolumesListing
                  file_reader,  # type: TopTrashDirRulesFs
                  volumes,  # type: VolumeOfFs
@@ -54,8 +57,7 @@ class EmptyAction:
         delete_mode = DeleteAccordingDate(content_reader,
                                           clock)
         user = User(prepare_output_message, RealInput(), parse_reply)
-        self.emptier = Emptier(delete_mode, trash_dir_reader, file_remover,
-                               console)
+        self.emptier = Emptier(delete_mode, trash_dir_reader, console, fs)
         self.guard = Guard(user)
 
     def run_action(self,
