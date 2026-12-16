@@ -4,7 +4,7 @@ import pytest
 
 from tests.support.dirs.my_path import MyPath
 from tests.support.fs_fixture import real_fs_fixture
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.support.dirs.support_fs import SupportFs
 from tests.support.dirs.temp_dir import temp_dir_fixture
 from tests.support.fakes.fake_trash_dir import FakeTrashDir

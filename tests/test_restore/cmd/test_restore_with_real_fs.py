@@ -8,7 +8,7 @@ from tests.support.restore.a_trashed_file import ATrashedFile
 from tests.support.restore.has_been_restored_matcher import \
     has_been_restored
 from tests.support.restore.restore_file_fixture import RestoreFileFixture
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 from tests.support.fakes.fake_volumes import FakeVolumesFs
 from trashcli.fslib.protocols.fs import Fs

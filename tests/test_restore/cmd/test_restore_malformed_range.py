@@ -2,7 +2,7 @@ import pytest
 
 from tests.support.fs_fixture import fake_fs_fixture
 from tests.support.restore.restore_file_fixture import RestoreFileFixture
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 from tests.support.fakes.fake_volumes import FakeVolumesFs
 from trashcli.fslib.protocols.fs import Fs

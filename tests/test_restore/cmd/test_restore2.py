@@ -4,7 +4,7 @@ from tests.support.dates import jan_11_2001
 from tests.support.put.fake_fs.failing_fake_fs import FailOnMoveFakeFs
 from tests.support.trash_dirs.given_trash import \
     GivenTrash
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 from trashcli.fslib.find_all import find_all
 

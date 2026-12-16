@@ -9,7 +9,7 @@ from tests.support.fakes.fake_trash_dir import FakeTrashDir, \
     FakeTrashDirWithRoot
 from tests.support.fs.sorting_listdir_fs import make_listdir_sorted
 from tests.support.fs_fixture import real_fs_fixture
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 from tests.support.fakes.fake_volumes import FakeVolumesFs
 from trashcli.fslib.protocols.fs import Fs

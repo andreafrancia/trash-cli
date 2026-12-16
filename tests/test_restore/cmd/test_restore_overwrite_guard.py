@@ -4,7 +4,7 @@ from tests.support.dirs.temp_dir import temp_dir_fixture
 from tests.support.fakes.fake_trash_dir import trashinfo_content_default_date
 from tests.support.fs_fixture import real_fs_fixture
 from tests.support.restore.restore_file_fixture import RestoreFileFixture
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 from tests.support.fakes.fake_volumes import FakeVolumesFs
 

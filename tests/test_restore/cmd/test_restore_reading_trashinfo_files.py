@@ -1,5 +1,5 @@
 from tests.support.put.fake_fs.fake_fs import FakeFs
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.support.trash_dirs.given_trash import \
     GivenTrash
 from tests.test_restore.support.recording_logger import RecordingLogger

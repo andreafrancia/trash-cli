@@ -2,7 +2,7 @@ from tests.support.put.dummy_clock import jan_1st_2024
 from tests.support.put.fake_fs.fake_fs import FakeFs
 from tests.support.trash_dirs.given_trash import \
     GivenTrash
-from tests.support.restore.restore_user import RestoreUser
+from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 
 
