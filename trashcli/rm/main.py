@@ -12,7 +12,6 @@ from trashcli.fslib.real.real_fs import RealFs
 from trashcli.fslib.real.real_volumes_listing import RealVolumesListing
 from trashcli.rm.rm_cmd import RmCmd, RmFileSystemReader
 from trashcli.fslib.fs_remove_file_if_exists import FsRemoveFileIfExists
-from trashcli.fslib.fs_remove_file2 import FsRemoveFile2
 
 
 def main():  # type: () -> int
@@ -56,9 +55,6 @@ class RmFileSystemReaderImpl(RmFileSystemReader):
 
     def remove(self, path):  # type: (str) -> None
         return self.fs.remove(path)
-
-    def remove_file2(self, path):  # type: (str) -> None
-        return FsRemoveFile2(self.fs).remove_file2(path)
 
     def remove_file_if_exists(self, path):  # type: (str) -> None
         return FsRemoveFileIfExists(self.fs).remove_file_if_exists(path)

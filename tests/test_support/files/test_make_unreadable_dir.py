@@ -6,6 +6,7 @@ from tests.support.dirs.my_path import MyPath
 from tests.support.dirs.temp_dir import temp_dir_fixture
 from tests.support.fs.unreadable import unreadable_fixture, Unreadable
 from tests.support.fs_fixture import real_fs_fixture, fsx_fixture, FsFixture
+from trashcli.fslib import rm
 from trashcli.fslib.protocols.fs import Fs
 
 fs = real_fs_fixture
@@ -31,5 +32,5 @@ class TestMakeUnreadableDir:
 
     def test_and_can_not_be_removed(self):
         with pytest.raises(OSError) as e:
-            self.fsx.remove_file2(self.unreadable_dir)
+            rm.remove_file2(self.fsx.fs, self.unreadable_dir)
         assert errno.errorcode[e.value.errno] == 'EACCES'

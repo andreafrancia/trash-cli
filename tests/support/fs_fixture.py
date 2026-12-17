@@ -9,7 +9,6 @@ from tests.support.put.fake_fs.fake_fs import FakeFs
 from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.real.real_fs import RealFs
 
-from trashcli.fslib.fs_remove_file2 import FsRemoveFile2
 from trashcli.fslib.rm import remove_or_rmtree
 
 
@@ -23,9 +22,6 @@ class FsFixture:
     def make_empty_dir(self, path):
         self.fs.mkdir(path)
         self.check_empty_dir(path)
-
-    def remove_file2(self, path):
-        FsRemoveFile2(self.fs).remove_file2(path)
 
     def does_not_exist(self, path):
         assert not self.fs.path_exists(path)
