@@ -26,7 +26,11 @@ class RmFileSystemReader(ReadFile,
                          RemoveFileIfExists,
                          RemoveFile2,
                          Protocol):
-    pass
+    def remove(self, path):  # type: (str) -> None
+        raise NotImplementedError
+
+    def shutil_rmtree(self, path):  # type: (str) -> None
+        raise NotImplementedError
 
 
 class RmCmd:

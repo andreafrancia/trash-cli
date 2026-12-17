@@ -54,8 +54,14 @@ class RmFileSystemReaderImpl(RmFileSystemReader):
     def read_file(self, path):  # type: (str) -> str
         return self.fs.read_file(path)
 
+    def remove(self, path):  # type: (str) -> None
+        return self.fs.remove(path)
+
     def remove_file2(self, path):  # type: (str) -> None
         return FsRemoveFile2(self.fs).remove_file2(path)
 
     def remove_file_if_exists(self, path):  # type: (str) -> None
         return FsRemoveFileIfExists(self.fs).remove_file_if_exists(path)
+
+    def shutil_rmtree(self, path):  # type: (str) -> None
+        return self.fs.shutil_rmtree(path)
