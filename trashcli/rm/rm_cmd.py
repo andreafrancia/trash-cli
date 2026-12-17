@@ -7,7 +7,6 @@ if TYPE_CHECKING:
 from trashcli.compat import Protocol
 
 from trashcli.fslib.protocols.read_file import ReadFile
-from trashcli.fslib.protocols.remove_file2 import RemoveFile2
 from trashcli.fslib.protocols.remove_file_if_exists import RemoveFileIfExists
 from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
 from trashcli.fslib.protocols.volumes_listing import VolumesListing
@@ -24,7 +23,6 @@ class RmFileSystemReader(ReadFile,
                          DirReaderFs,
                          TopTrashDirRulesFs,
                          RemoveFileIfExists,
-                         RemoveFile2,
                          Protocol):
     def remove(self, path):  # type: (str) -> None
         raise NotImplementedError

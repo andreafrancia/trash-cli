@@ -1,6 +1,5 @@
-from trashcli.fslib.protocols.fs import Fs
+from trashcli.fslib import rm
 from trashcli.fslib.protocols.remove_file_if_exists import RemoveFileIfExists
-from trashcli.fslib.fs_remove_file2 import FsRemoveFile2
 from trashcli.compat import Protocol
 
 
@@ -10,7 +9,7 @@ class FsRemoveFileIfExists(RemoveFileIfExists):
 
     def remove_file_if_exists(self, path):  # type: (str) -> None
         if self.fs.path_lexists(path):
-            FsRemoveFile2(self.fs).remove_file2(path)
+            rm.remove_file2(self.fs, path)
 
 
 class _Fs(Protocol):
