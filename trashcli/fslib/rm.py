@@ -1,14 +1,14 @@
 from abc import abstractmethod
 from trashcli.compat import Protocol
 
-def remove_or_rmtree(fs, path):  # type: (_Fs, str) -> None
+def remove_or_rmtree(fs, path):  # type: (_RemoveOrRmtreeFs, str) -> None
     if fs.path_lexists(path):
         try:
             fs.remove(path)
         except:
             return fs.shutil_rmtree(path)
 
-class _Fs(Protocol):
+class _RemoveOrRmtreeFs(Protocol):
     @abstractmethod
     def path_lexists(self, path):  # type: (str) -> bool
         raise NotImplementedError
@@ -18,5 +18,19 @@ class _Fs(Protocol):
         raise NotImplementedError
 
     @abstractmethod
+    def shutil_rmtree(self, path):  # type: (str) -> None
+        raise NotImplementedError
+
+def remove_file2(fs, path):  # type: (_RemoveFile2Fs, str) -> None
+    try:
+        fs.remove(path)
+    except OSError:
+        fs.shutil_rmtree(path)
+
+
+class _RemoveFile2Fs(Protocol):
+    def remove(self, path):  # type: (str) -> None
+        raise NotImplementedError
+
     def shutil_rmtree(self, path):  # type: (str) -> None
         raise NotImplementedError
