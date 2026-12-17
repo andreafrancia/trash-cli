@@ -1,6 +1,6 @@
-from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.protocols.remove_file2 import RemoveFile2
 from trashcli.compat import Protocol
+from trashcli.fslib.rm import remove_file2
 
 
 class FsRemoveFile2(RemoveFile2):
@@ -8,10 +8,7 @@ class FsRemoveFile2(RemoveFile2):
         self.fs = fs
 
     def remove_file2(self, path):  # type: (str) -> None
-        try:
-            self.fs.remove(path)
-        except OSError:
-            self.fs.shutil_rmtree(path)
+        remove_file2(self.fs, path)
 
 
 class _Fs(Protocol):
