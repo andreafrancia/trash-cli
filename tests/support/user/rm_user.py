@@ -11,10 +11,10 @@ if TYPE_CHECKING:
 
 
 class RmUser:
-    def __init__(self, fs):  # type: (Fs) -> None
+    def __init__(self, fs, uid=123):  # type: (Fs, int) -> None
         self.environ = {}  # type: MutableMapping[str, str]
         self.fs = fs
-        self.uid = 123
+        self.uid = uid
         self.stderr = ''
         self.volumes = FakeVolumesListing()
 
@@ -28,7 +28,7 @@ class RmUser:
         stderr = StringIO()
         trash_cmd = RmCmd(environ=self.environ,
                           getuid=lambda: self.uid,
-                          volumes_listing=FakeVolumesListing(),
+                          volumes_listing=self.volumes,
                           stderr=stderr,
                           file_reader=RmFileSystemReaderImpl(self.fs))
         trash_cmd.run(['trash-rm'] + args, uid=self.uid)
