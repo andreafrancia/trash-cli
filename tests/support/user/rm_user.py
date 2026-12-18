@@ -2,7 +2,7 @@ from six import StringIO
 
 from tests.support.fake_fs.fake_volumes_listing import FakeVolumesListing
 from trashcli.compat import TYPE_CHECKING
-from trashcli.rm.main import RealRmFileSystemReader
+from trashcli.rm.main import RmFileSystemReaderImpl
 from trashcli.rm.rm_cmd import RmCmd
 
 if TYPE_CHECKING:
@@ -30,7 +30,7 @@ class RmUser:
                           getuid=lambda: self.uid,
                           volumes_listing=FakeVolumesListing(),
                           stderr=stderr,
-                          file_reader=RealRmFileSystemReader(self.fs))
+                          file_reader=RmFileSystemReaderImpl(self.fs))
         trash_cmd.run(['trash-rm'] + args, uid=self.uid)
 
         self.stderr = stderr.getvalue()
