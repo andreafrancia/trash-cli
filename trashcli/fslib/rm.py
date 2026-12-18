@@ -37,3 +37,17 @@ class _RemoveFile2Fs(Protocol):
 
     def shutil_rmtree(self, path):  # type: (str) -> None
         raise NotImplementedError
+
+def remove_file_if_exists(fs, path):  # type: (_RemoveFileIfExistsFs, str) -> None
+    if fs.path_lexists(path):
+        remove_file2(fs, path)
+
+class _RemoveFileIfExistsFs(Protocol):
+    def path_lexists(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def remove(self, path):  # type: (str) -> None
+        raise NotImplementedError
+
+    def shutil_rmtree(self, path):  # type: (str) -> None
+        raise NotImplementedError

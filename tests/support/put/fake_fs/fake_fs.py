@@ -19,7 +19,6 @@ from trashcli.fslib.rm import remove_or_rmtree
 from trashcli.put.check_cast import check_cast
 from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
 from trashcli.fslib.protocols.fs import Fs
-from trashcli.fslib.protocols.remove_file_if_exists import RemoveFileIfExists
 from trashcli.fslib.find_all import find_all
 from trashcli.restore.fs.protocols.restore_fs import RestoreFs
 
@@ -32,8 +31,7 @@ MAX_SYMLINKS_TO_FOLLOW = 40
 STICKY_BIT = 0o1000
 
 
-class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
-             RemoveFileIfExists):
+class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs):
     def __init__(self, cwd='/'):
         super(FakeFs, self).__init__()
         self.root_inode = make_inode_dir('/', 0o755, None)
@@ -320,9 +318,6 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs,
         dirname, basename = os.path.split(path)
         directory = self.get_entity_at(dirname)
         directory.remove(basename)
-
-    def remove_file_if_exists(self, path):
-        remove_or_rmtree(self, path)
 
     def shutil_move(self, src, dst):  # type: (str, str) -> None
         basename, entry = self._pop_entry_from_dir(src)

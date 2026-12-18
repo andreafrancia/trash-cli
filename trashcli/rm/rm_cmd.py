@@ -7,7 +7,6 @@ if TYPE_CHECKING:
 from trashcli.compat import Protocol
 
 from trashcli.fslib.protocols.read_file import ReadFile
-from trashcli.fslib.protocols.remove_file_if_exists import RemoveFileIfExists
 from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
 from trashcli.fslib.protocols.volumes_listing import VolumesListing
 from trashcli.lib.environ import Environ
@@ -22,8 +21,10 @@ from trashcli.trash_dirs_scanner import TrashDirsScanner, TopTrashDirRules, \
 class RmFileSystemReader(ReadFile,
                          DirReaderFs,
                          TopTrashDirRulesFs,
-                         RemoveFileIfExists,
                          Protocol):
+    def path_lexists(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
     def remove(self, path):  # type: (str) -> None
         raise NotImplementedError
 
@@ -82,7 +83,7 @@ class RmCmd:
                             trashcan.delete_trash_info_and_backup_copy(
                                 info_file)
 
-    def unable_to_parse_path(self, trashinfo): # type: (str) -> None
+    def unable_to_parse_path(self, trashinfo):  # type: (str) -> None
         self.report_error('{}: unable to parse \'Path\''.format(trashinfo))
 
     def report_error(self, error_msg):  # type: (str) -> None

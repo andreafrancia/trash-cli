@@ -1,4 +1,5 @@
 from tests.support.put.real_and_fake_env import env, real_and_fake
+from trashcli.fslib import rm
 
 env = env  # the fixture, imported from its module
 
@@ -8,13 +9,13 @@ class TestRemoveFileIfExistsLikeRealFs:
     def test_remove_file_if_exists_removes_a_file(self, env):
         env.fs.write_file(env.path('file'), 'contents')
 
-        env.remover.remove_file_if_exists(env.path('file'))
+        rm.remove_file_if_exists(env.fs, env.path('file'))
 
         assert env.fs.path_lexists(env.path('file')) is False
 
     @real_and_fake()
     def test_remove_file_if_exists_ignores_a_missing_file(self, env):
-        env.remover.remove_file_if_exists(env.path('missing'))
+        rm.remove_file_if_exists(env.fs, env.path('missing'))
 
         assert env.fs.path_lexists(env.path('missing')) is False
 
@@ -22,7 +23,7 @@ class TestRemoveFileIfExistsLikeRealFs:
     def test_remove_file_if_exists_removes_a_dangling_symlink(self, env):
         env.fs.symlink('missing-target', env.path('link'))
 
-        env.remover.remove_file_if_exists(env.path('link'))
+        rm.remove_file_if_exists(env.fs, env.path('link'))
 
         assert env.fs.path_lexists(env.path('link')) is False
 
@@ -31,6 +32,6 @@ class TestRemoveFileIfExistsLikeRealFs:
         env.fs.mkdirs(env.path('dir'))
         env.fs.write_file(env.path('dir/a'), 'a')
 
-        env.remover.remove_file_if_exists(env.path('dir'))
+        rm.remove_file_if_exists(env.fs, env.path('dir'))
 
         assert env.fs.path_lexists(env.path('dir')) is False
