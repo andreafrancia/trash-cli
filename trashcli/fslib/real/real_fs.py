@@ -1,3 +1,4 @@
+import errno
 import os
 import shutil
 import stat
@@ -137,6 +138,13 @@ class RealFs(Fs):
 
     def path_lexists(self, path):  # type: (str) -> bool
         return RealPathReaderFs().path_lexists(path)
+
+    def is_lstat_permission_denied(self, path):  # type: (str) -> bool
+        try:
+            os.lstat(path)
+            return False
+        except OSError as e:
+            return e.errno in (errno.EACCES, errno.EPERM)
 
     def path_isdir(self, path):  # type: (str) -> bool
         return RealPathReaderFs().path_isdir(path)

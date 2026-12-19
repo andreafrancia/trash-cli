@@ -125,6 +125,30 @@ class TestPut:
 
         assert result.exit_code_and_stderr() == [EX_OK, []]
 
+    def test_when_file_is_in_unsearchable_dir(self):
+        self.fs.mkdir('/locked')
+        self.fs.write_file('/locked/file', 'content')
+        self.fs.chmod('/locked', 0o000)
+
+        result = self.run_cmd(['trash-put', '/locked/file'],
+                              {"HOME": "/home/user"}, 123)
+
+        assert result.exit_code_and_stderr() == [
+            EX_IOERR,
+            ["trash-put: cannot trash not accessible '/locked/file'"]]
+
+    def test_when_file_is_in_unsearchable_dir_with_force(self):
+        self.fs.mkdir('/locked')
+        self.fs.write_file('/locked/file', 'content')
+        self.fs.chmod('/locked', 0o000)
+
+        result = self.run_cmd(['trash-put', '-f', '/locked/file'],
+                              {"HOME": "/home/user"}, 123)
+
+        assert result.exit_code_and_stderr() == [
+            EX_IOERR,
+            ["trash-put: cannot trash not accessible '/locked/file'"]]
+
     def test_put_does_not_try_to_trash_non_existing_file(self):
         result = self.run_cmd(['trash-put', '-vvv', 'non-existing'],
                               {"HOME": "/home/user"}, 123)
