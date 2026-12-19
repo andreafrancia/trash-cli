@@ -1,7 +1,5 @@
 from typing import NamedTuple, List, Protocol
 
-from trashcli.compat import TYPE_CHECKING
-
 from trashcli.empty.clock import Clock
 from trashcli.empty.console import Console
 from trashcli.empty.delete_according_date import (
@@ -12,15 +10,12 @@ from trashcli.empty.guard import Guard
 from trashcli.empty.parse_reply import parse_reply
 from trashcli.empty.prepare_output_message import prepare_output_message
 from trashcli.empty.user import User
-from trashcli.fslib.protocols.read_file import ReadFile
 from trashcli.fslib.protocols.volumes_listing import VolumesListing
 from trashcli.fslib.protocols.volume_of import VolumeOfFs
-from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
 from trashcli.lib.environ import Environ
 from trashcli.lib.my_input import RealInput
 from trashcli.lib.trash_dir_reader import TrashDirReader
 from trashcli.list.trash_dir_selector import TrashDirsSelector
-from trashcli.trash_dirs_scanner import TopTrashDirRulesFs
 
 
 class EmptyActionArgs(
@@ -42,18 +37,12 @@ class EmptyAction:
                  clock,  # type: Clock
                  fs,  # type: _Fs
                  volumes_listing,  # type: VolumesListing
-                 file_reader,  # type: TopTrashDirRulesFs
                  volumes,  # type: VolumeOfFs
-                 dir_reader,  # type: DirReaderFs
-                 content_reader,  # type: ReadFile
                  console,  # type: Console
                  ):  # type: (...) -> None
-        self.selector = TrashDirsSelector.make(volumes_listing,
-                                               file_reader,
-                                               volumes)
-        trash_dir_reader = TrashDirReader(dir_reader)
-        delete_mode = DeleteAccordingDate(content_reader,
-                                          clock)
+        self.selector = TrashDirsSelector.make(volumes_listing, fs, volumes)
+        trash_dir_reader = TrashDirReader(fs)
+        delete_mode = DeleteAccordingDate(fs, clock)
         user = User(prepare_output_message, RealInput(), parse_reply)
         self.emptier = Emptier(delete_mode, trash_dir_reader, console, fs)
         self.guard = Guard(user)
@@ -73,7 +62,28 @@ class EmptyAction:
 
 
 class _Fs(Protocol):
+    def is_sticky_dir(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def is_symlink(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def is_world_writable(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def listdir(self, path):  # type: (str) -> List[str]
+        raise NotImplementedError
+
+    def path_isdir(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def path_exists(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
     def path_lexists(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def read_file(self, path):
         raise NotImplementedError
 
     def remove(self, path):  # type: (str) -> None

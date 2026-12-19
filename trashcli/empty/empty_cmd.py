@@ -40,14 +40,11 @@ class EmptyCmd:
         errors = Errors(self.program_name, self.err)
         clock = Clock(self.now, errors)
         console = Console(self.program_name, self.out, self.err)
-        self.empty_action = EmptyAction(clock,
-                                        fs,
-                                        self.volumes_listing,
-                                        fs,
-                                        self.volumes,
-                                        fs,
-                                        fs,
-                                        console)
+        self.empty_action = EmptyAction(clock=clock,
+                                        fs=fs,
+                                        volumes_listing=self.volumes_listing,
+                                        volumes=self.volumes,
+                                        console=console)
         self.print_version_action = PrintVersionAction(self.out,
                                                        self.version)
         self.print_time_action = PrintTimeAction(self.out, clock)
