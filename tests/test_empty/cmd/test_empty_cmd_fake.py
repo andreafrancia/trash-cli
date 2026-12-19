@@ -21,7 +21,6 @@ class TestTrashEmptyCmdFake:
             fs=self.fs,
             volumes_listing=FakeVolumesListing(),
             now=None,
-            content_reader=self.fs,
             version='unused',
             volumes=self.fs
         )

@@ -34,7 +34,6 @@ class TestTrashEmptyCmdFs:
             fs=fs,
             volumes_listing=FakeVolumesListing([self.unreadable_dir]),
             now= jan_11_2001,
-            content_reader=fs,
             version='unused',
             volumes=StubVolumeOfFs()
         )

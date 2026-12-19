@@ -26,6 +26,9 @@ class EmptyFs(Protocol):
     def path_lexists(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
+    def read_file(self, path):
+        raise NotImplementedError
+
     def remove(self, path):  # type: (str) -> None
         raise NotImplementedError
 

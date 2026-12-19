@@ -24,7 +24,6 @@ def main():
                          volumes_listing=RealVolumesListing(),
                          now=datetime.now,
                          fs=fs,
-                         content_reader=fs,
                          version=trash.version,
                          volumes=fs)
     return empty_cmd.run_cmd(sys.argv[1:], os.environ, os.getuid())

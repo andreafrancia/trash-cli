@@ -11,7 +11,6 @@ from trashcli.empty.errors import Errors
 from trashcli.empty.is_input_interactive import is_input_interactive
 from trashcli.empty.parser import Parser
 from trashcli.empty.print_time_action import PrintTimeAction, PrintTimeArgs
-from trashcli.fslib.protocols.read_file import ReadFile
 from trashcli.fslib.protocols.volumes_listing import VolumesListing
 from trashcli.fslib.protocols.volume_of import VolumeOfFs
 from trashcli.lib.exit_codes import EX_OK
@@ -26,7 +25,6 @@ class EmptyCmd:
                  volumes_listing,  # type: VolumesListing
                  now,  # type: Callable[[], datetime]
                  fs,  # type: EmptyFs
-                 content_reader,  # type: ReadFile
                  version,  # type: str
                  volumes,  # type: VolumeOfFs
                  ):
@@ -37,7 +35,6 @@ class EmptyCmd:
         self.err = err
         self.version = version
         self.now = now
-        self.content_reader = content_reader
         self.parser = Parser()
         self.program_name = os.path.basename(argv0)
         errors = Errors(self.program_name, self.err)
@@ -49,7 +46,7 @@ class EmptyCmd:
                                         fs,
                                         self.volumes,
                                         fs,
-                                        self.content_reader,
+                                        fs,
                                         console)
         self.print_version_action = PrintVersionAction(self.out,
                                                        self.version)
