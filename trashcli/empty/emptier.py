@@ -1,8 +1,7 @@
 # Copyright (C) 2022 Andrea Francia Bereguardo(PV) Italy
 from typing import Iterable
 
-from trashcli.empty.empty_fs import EmptyFs
-
+from trashcli.compat import Protocol
 from trashcli.empty.console import Console
 from trashcli.empty.delete_according_date import DeleteAccordingDate
 from trashcli.fslib import rm
@@ -17,7 +16,7 @@ class Emptier:
                  delete_mode,  # type: DeleteAccordingDate
                  trash_dir_reader,  # type: TrashDirReader
                  console,  # type: Console
-                 fs,  # type: EmptyFs
+                 fs,  # type: _Fs
                  ):  # type: (...) -> None
         self.console = console
         self.delete_mode = delete_mode
@@ -57,3 +56,14 @@ class Emptier:
             for orphan in self.trash_dir_reader.list_orphans(
                     trash_dir.path):
                 yield orphan
+
+
+class _Fs(Protocol):
+    def path_lexists(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def remove(self, path):  # type: (str) -> None
+        raise NotImplementedError
+
+    def shutil_rmtree(self, path):  # type: (str) -> None
+        raise NotImplementedError

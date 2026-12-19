@@ -1,4 +1,4 @@
-from typing import NamedTuple, List
+from typing import NamedTuple, List, Protocol
 
 from trashcli.compat import TYPE_CHECKING
 
@@ -22,9 +22,6 @@ from trashcli.lib.trash_dir_reader import TrashDirReader
 from trashcli.list.trash_dir_selector import TrashDirsSelector
 from trashcli.trash_dirs_scanner import TopTrashDirRulesFs
 
-if TYPE_CHECKING:
-    from trashcli.empty.empty_fs import EmptyFs
-
 
 class EmptyActionArgs(
     NamedTuple('EmptyActionArgs', [
@@ -43,7 +40,7 @@ class EmptyActionArgs(
 class EmptyAction:
     def __init__(self,
                  clock,  # type: Clock
-                 fs,  # type: EmptyFs
+                 fs,  # type: _Fs
                  volumes_listing,  # type: VolumesListing
                  file_reader,  # type: TopTrashDirRulesFs
                  volumes,  # type: VolumeOfFs
@@ -73,3 +70,14 @@ class EmptyAction:
         if delete_pass.ok_to_empty:
             self.emptier.do_empty(delete_pass.trash_dirs, args.environ,
                                   args.days, args.dry_run, args.verbose)
+
+
+class _Fs(Protocol):
+    def path_lexists(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
+    def remove(self, path):  # type: (str) -> None
+        raise NotImplementedError
+
+    def shutil_rmtree(self, path):  # type: (str) -> None
+        raise NotImplementedError
