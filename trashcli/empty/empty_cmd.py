@@ -14,7 +14,6 @@ from trashcli.empty.print_time_action import PrintTimeAction, PrintTimeArgs
 from trashcli.fslib.protocols.read_file import ReadFile
 from trashcli.fslib.protocols.volumes_listing import VolumesListing
 from trashcli.fslib.protocols.volume_of import VolumeOfFs
-from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
 from trashcli.lib.exit_codes import EX_OK
 from trashcli.lib.print_version import PrintVersionAction, PrintVersionArgs
 
@@ -27,13 +26,11 @@ class EmptyCmd:
                  volumes_listing,  # type: VolumesListing
                  now,  # type: Callable[[], datetime]
                  fs,  # type: EmptyFs
-                 dir_reader,  # type: DirReaderFs
                  content_reader,  # type: ReadFile
                  version,  # type: str
                  volumes,  # type: VolumeOfFs
                  ):
         self.volumes = volumes
-        self.dir_reader = dir_reader
         self.volumes_listing = volumes_listing
         self.argv0 = argv0
         self.out = out
@@ -51,7 +48,7 @@ class EmptyCmd:
                                         self.volumes_listing,
                                         fs,
                                         self.volumes,
-                                        self.dir_reader,
+                                        fs,
                                         self.content_reader,
                                         console)
         self.print_version_action = PrintVersionAction(self.out,

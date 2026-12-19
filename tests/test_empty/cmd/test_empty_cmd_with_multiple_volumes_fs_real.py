@@ -38,7 +38,6 @@ class TestEmptyCmdWithMultipleVolumesFs:
             volumes_listing=FakeVolumesListing([self.top_dir]),
             now=jan_11_2001,
             content_reader=fs,
-            dir_reader=fs,
             version='unused',
             volumes=StubVolumeOfFs(),
         )
