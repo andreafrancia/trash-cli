@@ -34,7 +34,6 @@ class TestTrashEmptyCmdFakeFs:
             fs=fs,
             volumes_listing=self.volumes_listing,
             now=jan_11_2001,
-            file_reader=fs,
             content_reader=fs,
             dir_reader=fs,
             version='unused',

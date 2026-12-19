@@ -24,7 +24,6 @@ def main():
                          volumes_listing=RealVolumesListing(),
                          now=datetime.now,
                          fs=fs,
-                         file_reader=fs,
                          content_reader=fs,
                          dir_reader=fs,
                          version=trash.version,
