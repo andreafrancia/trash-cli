@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import pytest
+import six
 
 from tests.support.dirs.temp_dir import temp_dir_fixture
 from tests.support.fakes.fake_trash_dir import FakeTrashDir
@@ -33,11 +34,12 @@ No files trashed from current dir ('%s')
 
         result = self.run_command("trash-restore", ["/"], input='0')
 
+        # Python 2 does not name the files in a rename error
+        names = "" if six.PY2 else ": '%s/files/foo' -> '/path'" % self.trash_dir
         assert result.output() == (
             "   0 2000-01-01 00:00:01 /path\n"
             "What file to restore [0..0]: \n"
-            "[Errno 2] No such file or directory: '%s/files/foo'\n" %
-            self.trash_dir)
+            "[Errno 2] No such file or directory%s\n" % names)
 
     def test_restore_happy_path(self):
         self.fake_trash_dir.add_trashed_file(

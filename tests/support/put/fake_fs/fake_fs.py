@@ -330,6 +330,16 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs)
             dest_dir = self._get_directory_at(dest_dirname)
             dest_dir.add_entry(dest_basename, entry)
 
+    def rename(self, src, dst):  # type: (str, str) -> None
+        # like os.rename() into another dir, without checks on the parent dirs
+        inode = self._lookup_or_enoent(src, follow_last_link=False)
+        if isinstance(inode.entity, Directory) and inode.mode & 0o200 == 0:
+            # a dir moved to another dir needs write permission to update '..'
+            raise OSError(errno.EACCES, "Permission denied", src)
+        self._remove_entry(src)
+        self._get_directory_at(os.path.dirname(dst)).add_entry(
+            os.path.basename(dst), inode)
+
     def _pop_entry_from_dir(self, path):
         dirname, basename = os.path.split(path)
         directory = self._get_directory_at(dirname)
