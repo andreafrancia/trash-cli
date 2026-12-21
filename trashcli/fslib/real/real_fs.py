@@ -91,6 +91,12 @@ class RealFs(Fs):
     def shutil_move(self, src, dst):  # type: (str, str) -> None
         return RealShUtilMove().shutil_move(src, dst)
 
+    def rename(self, src, dst):  # type: (str, str) -> None
+        os.rename(src, dst)
+
+    def shutil_copytree(self, src, dst):  # type: (str, str) -> None
+        shutil.copytree(src, dst, symlinks=True)
+
     def remove(self, path):  # type: (str) -> None
         os.remove(path)
 

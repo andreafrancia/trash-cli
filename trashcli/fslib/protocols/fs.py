@@ -78,6 +78,15 @@ class Fs(Protocol):
         raise NotImplementedError
 
     @abstractmethod
+    def rename(self, src, dst):  # type: (str, str) -> None
+        raise NotImplementedError
+
+    @abstractmethod
+    def shutil_copytree(self, src, dst):  # type: (str, str) -> None
+        # like shutil.copytree(src, dst, symlinks=True)
+        raise NotImplementedError
+
+    @abstractmethod
     def remove(self, path):  # type: (str) -> None
         raise NotImplementedError
 

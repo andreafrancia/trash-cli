@@ -4,11 +4,11 @@ from typing import Optional
 
 from tests.support.run.cmd_result import CmdResult
 from tests.test_restore.support.fake_read_cwd import FakeReadCwdFs
+from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.protocols.volumes_fs import VolumesFs
 from trashcli.lib.environ import Environ
 from trashcli.lib.my_input import HardCodedInput
 from trashcli.restore.restore_cmd import RestoreCmd
-from trashcli.restore.fs.protocols.restore_fs import RestoreFs
 from trashcli.restore.restore_logger import RestoreLogger
 
 
@@ -16,7 +16,7 @@ class RestoreUser:
     def __init__(self,
                  environ,  # type: Environ
                  uid,  # type: int
-                 fs,  # type: RestoreFs
+                 fs,  # type: Fs
                  version,  # type: str
                  volumes,  # type: VolumesFs
                  logger,  # type: RestoreLogger

@@ -330,6 +330,37 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs)
             dest_dir = self._get_directory_at(dest_dirname)
             dest_dir.add_entry(dest_basename, entry)
 
+    def rename(self, src, dst):  # type: (str, str) -> None
+        # like os.rename(), but an existing dst is always replaced
+        inode = self._lookup_or_enoent(src, follow_last_link=False)
+        src_dir, dst_dir = os.path.dirname(src), os.path.dirname(dst)
+        self._require_can_unlink_from(src_dir, src)
+        self._require_can_unlink_from(dst_dir, dst)
+        changes_parent = self.realpath(src_dir) != self.realpath(dst_dir)
+        if (isinstance(inode.entity, Directory) and changes_parent
+                and inode.mode & 0o200 == 0):
+            # a dir that changes parent needs write permission to update '..'
+            raise OSError(errno.EACCES, "Permission denied", src)
+        self._remove_entry(src)
+        self._get_directory_at(dst_dir).add_entry(os.path.basename(dst),
+                                                  inode)
+
+    def shutil_copytree(self, src, dst):  # type: (str, str) -> None
+        # like shutil.copytree(src, dst, symlinks=True), but it stops at the
+        # first error
+        names = self.listdir(src)
+        self.makedirs(dst, 0o700)
+        for name in names:
+            src_entry, dst_entry = os.path.join(src, name), os.path.join(dst, name)
+            if self.is_symlink(src_entry):
+                self.symlink(self.readlink(src_entry), dst_entry)
+            elif self.path_isdir(src_entry):
+                self.shutil_copytree(src_entry, dst_entry)
+            else:
+                self.write_file(dst_entry, self.read_file(src_entry))
+                self.chmod(dst_entry, self.get_mod(src_entry))
+        self.chmod(dst, self.get_mod(src))
+
     def _pop_entry_from_dir(self, path):
         dirname, basename = os.path.split(path)
         directory = self._get_directory_at(dirname)
