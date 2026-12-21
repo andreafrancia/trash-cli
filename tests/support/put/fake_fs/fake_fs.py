@@ -336,9 +336,9 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs)
         if isinstance(inode.entity, Directory) and inode.mode & 0o200 == 0:
             # a dir moved to another dir needs write permission to update '..'
             raise OSError(errno.EACCES, "Permission denied", src)
+        dest_dir = self._get_directory_at(os.path.dirname(dst))
         self._remove_entry(src)
-        self._get_directory_at(os.path.dirname(dst)).add_entry(
-            os.path.basename(dst), inode)
+        dest_dir.add_entry(os.path.basename(dst), inode)
 
     def _pop_entry_from_dir(self, path):
         dirname, basename = os.path.split(path)
