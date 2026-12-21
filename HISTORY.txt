@@ -1,12 +1,64 @@
 Unreleased:
-User visible changes:
+
+Bug fixes:
+- trash-restore: when restoring several files at once, an error on one file
+  no longer stops the others; all the errors are reported at the end
+  (Kunpeng Xie @pentaoa) [57ecae0a] #415
 - Corrected the Homebrew PATH example to use the formula prefix
-  (Travis Fortney) [0ed2b62c]
+  (Travis Fortney @travisfortney) [0ed2b62c] #435
 - trash-put now handles a trailing slash correctly: "trash-put ./" and
   "trash-put ../" are refused instead of emptying the directory, a
   writable directory inside a read-only parent is no longer lost, and a
   read-only directory given as "dir/" is trashed instead of refused
-  (curious-rabbit) [313cd8d]
+  (curious-rabbit) [79d82e13] #430
+- trash-cli now discovers trash directories on virtiofs mounts #472 (tested by
+  @alex-1987).
+
+User Documentation:
+- trash-empty man page explaining the `-f` option (Evan McBeth) [77acdd99] #425.
+- trash-put man page clarified `-f` wording (Evan McBeth) [9dec3b0b] #424.
+- trash-empty clarified trash directory selection across volumes (lyn1dev)
+  [8cc707af] #467
+- README: added the `trash-empty -f` example (Evan McBeth) [0453d04] #426
+- README: removed the PayPal and JetBrains acknowledgements and added
+  CodeRabbit as the code review sponsor (andreafrancia) [8f6da701, 7150cd3c]
+
+Dev documentation:
+- Added CONTRIBUTING.md and DEVELOPMENT.md (andreafrancia).
+
+Dev Tools:
+- Removed unused Buildbot [da354ccb] and Vagrant [bc838516] configurations
+  (andreafrancia).
+- CI: remove macOS checks as it is expensive, not always available, and not
+  useful as linux checks (andreafrancia) [083b28e6]
+
+Internal refactors:
+- Moved the Fs protocol to trashcli.fslib.protocols.
+- Fs protocol more inherit from Mixins and all the methods are now explicitly
+  defined in the protocol.
+- Renamed Fs methods to match the Python library function names:
+  - os.path.isdir -> Fs.path_isdir
+  - os.path.isfile -> Fs.path_isfile
+  - os.path.exists -> Fs.path_exists,
+  - os.path.lexists -> Fs.path_lexists,
+  - shutil.move -> Fs.shutil_move,
+  - shutil.rmtree -> Fs.shutil_rmtree,
+- Add type hinting to all Fs methods.
+- Rename parameters name of Fs methods to match parameters of the Python
+  library function, makedirs in [bfb1595b].
+- Make FakeFs.listdir behave the same as RealFs.listdir.
+- Replaced the RemoveFile protocol with the function remove_or_rmtree [23d249dd].
+- Replaced the RemoveFile2 protocol with the function remove_file2 [775f3dd8].
+- Replaced the RemoveFileIfExists protocol with the function
+  remove_file_if_exists [89122c28].
+
+Tests:
+- Converted all the remaining unittest tests to pytest. (andreafrancia).
+- Added RmUser [a32f344a] and RestoreUser [63d079db] test helpers
+  (andreafrancia).
+- Add test for `trash-list --python` (andreafrancia) [42c82c9c].
+- Add test for `trash-list --debug-volumes` (andreafrancia) [2f0fdf5c].
+- Add test for `trash-list --trash-dirs` (andreafrancia) [de0d759a].
 
 0.26.9.29 (82646023):
 User visible changes:
@@ -323,3 +375,6 @@ Work on the tools:
 
 0.11.0:
  Fixed serious bug in trash-put: now the dot `.' and dot-dot `..' are skipped.
+
+0.1.6:
+- Added empty-trash command (Einar Orn Olason) [4c467475]

@@ -47,12 +47,13 @@ Thanks to
    trash-list (unwritable trash dirs, shared trash dir trust check,
    path-traversal in restore, control-character sanitization in output),
    and fixed the loss of a directory passed to trash-put with a trailing
-   slash
+   slash. Fix trash-put handling of `./` and `../` [79d82e13]
    [e62b15d, 8ea03d8, cee9ab1, e47ac5b, b1cf321, c6f260c, f2f3a17,
    183b2cc, ba41913, 693f568, 6cd261c, d9e1a38, 313cd8d]
  - Cyrus Yip: added and maintained the simplified Chinese README,
    recommended APT for install [90c2d21, 911d59e, 4820f90, 63a0c45,
    64ac395]
+ - [deleted user]: added virtiofs mount discovery
  - David Auer: relaxed the virtualenv version requirement, fixed typos
    and a dead link, removed an empty file
    [864b13e, 0a608b3, 402474c, f8c030d, b3e35f4]
@@ -61,6 +62,8 @@ Thanks to
    files/dirs that don't exist [13b2847, c9a3fd1]
  - Eli Schwartz: use unittest.mock from the stdlib instead of an external
    dependency [73e5892]
+ - Evan McBeth: improved the trash-empty and trash-put man pages and the
+   README [9dec3b0b, 77acdd99, 0453d04f].
  - Francois Marier: updated the upstream URL for safe-rm [96ad27d]
  - Frank Ebel: added an Arch Linux installation guide [9cd6070]
  - Giuseppe Stelluto: fixed trash-list --trash-dirs being invoked at
@@ -79,12 +82,16 @@ Thanks to
    to trash-put.1 [39fa684, f420117]
  - jonpas: added fuse.mergerfs to the filesystem whitelist [2793f9c]
  - Joseph Masone: added a command list to the help menu [7becc28]
+ - Kunpeng Xie @pentaoa: make trash-restore continue restoring the selected
+   files after an error on one of them [57ecae0a]
  - laggardkernel: restored the '--' command-line ending indicator
    [e8c33b9]
  - LSChyi: added range-select and multi-file restore support [54d9508]
  - lucagiove: added a downloads badge [3c2f9d2]
  - lukasvrenner: added trash-empty confirmation, improved restore
    messages and default-choice clarity [3797f1a, 98b9751, 04c6db4]
+ - lyn1dev: clarified which trash directories trash-empty empties in its
+   man page [8cc707af]
  - masgouri: added 'nfs' to the recognized mountpoint filesystem types
    [9dabfec]
  - Matt London: added the --overwrite flag, with tests, docs and help
