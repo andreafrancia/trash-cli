@@ -26,6 +26,8 @@ def os_mount_points():
     partitions = Partitions(fstypes)
 
     for p in psutil.disk_partitions(all=True):
-        if os.path.isdir(p.mountpoint) and \
-                partitions.should_used_by_trashcli(p):
+        # filter by fstype first: with many mounts (e.g. Docker) checking every
+        # mount point with isdir() is what makes listing the volumes slow
+        if partitions.should_used_by_trashcli(p) and \
+                os.path.isdir(p.mountpoint):
             yield p.mountpoint
