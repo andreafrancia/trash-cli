@@ -51,6 +51,11 @@ class Trasher(SingleTrasher):
             return TrashResult.Failure
 
         if not self.fs.path_lexists(path):
+            if self.fs.is_lstat_permission_denied(path):
+                self.logger.log_put(
+                    self.reporter.unable_to_trash_file_not_accessible(path),
+                    context.log_data)
+                return TrashResult.Failure
             if context.mode.can_ignore_not_existent_path():
                 return TrashResult.Success
             else:
