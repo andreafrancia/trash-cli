@@ -1,11 +1,11 @@
 # Copyright (C) 2007-2023 Andrea Francia Trivolzio(PV) Italy
 from typing import TextIO, Callable, Mapping
 
+from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.protocols.volumes_fs import VolumesFs
 from trashcli.lib.my_input import Input
 from trashcli.lib.print_version import PrintVersionAction, PrintVersionArgs
 from trashcli.restore.args import RunRestoreArgs
-from trashcli.restore.fs.protocols.restore_fs import RestoreFs
 from trashcli.restore.fs.protocols.read_cwd_fs import ReadCwdFs
 from trashcli.restore.handler import HandlerImpl
 from trashcli.restore.info_dir_searcher import InfoDirSearcher
@@ -28,7 +28,7 @@ class RestoreCmd(object):
                  exit,  # type: Callable[[int], None]
                  input,  # type: Input
                  version,  # type: str
-                 fs,  # type: RestoreFs
+                 fs,  # type: Fs
                  volumes,  # type: VolumesFs
                  logger,  # type: RestoreLogger
                  uid,  # type: int
