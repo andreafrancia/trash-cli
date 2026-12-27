@@ -1,5 +1,6 @@
-from typing import NamedTuple, List, Protocol
+from typing import NamedTuple, List
 
+from trashcli.compat import Protocol
 from trashcli.empty.clock import Clock
 from trashcli.empty.console import Console
 from trashcli.empty.delete_according_date import (
