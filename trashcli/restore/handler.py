@@ -4,6 +4,7 @@ from __future__ import unicode_literals
 from typing import List
 
 from trashcli.lib.my_input import Input
+from trashcli.parse_trashinfo.maybe_parse_deletion_date import unknown_date
 from trashcli.restore.fs.protocols.read_cwd_fs import ReadCwdFs
 from trashcli.restore.output import Output
 from trashcli.restore.output_recorder import OutputRecorder
@@ -34,7 +35,7 @@ class HandlerImpl(Handler):
         else:
             for i, trashed_file in enumerate(trashed_files):
                 self.output.println("%4d %s %s" % (i,
-                                                   trashed_file.deletion_date,
+                                                   trashed_file.deletion_date or unknown_date,
                                                    trashed_file.original_location))
             self.restore_asking_the_user(trashed_files, overwrite)
 
