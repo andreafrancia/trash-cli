@@ -1,3 +1,4 @@
+import datetime
 from abc import abstractmethod
 from typing import Callable, Any, Iterable
 
@@ -40,9 +41,10 @@ def sorter_for(sort,  # type: Sort
                ):  # type (...) -> Sorter
 
     path_ranking = lambda x: x.original_location + str(x.deletion_date)
-    date_rankking = lambda x: x.deletion_date
+    # a missing date is treated as the oldest one
+    date_ranking = lambda x: x.deletion_date or datetime.datetime.min
     return {
         Sort.ByPath: SortFunction(path_ranking),
-        Sort.ByDate: SortFunction(date_rankking),
+        Sort.ByDate: SortFunction(date_ranking),
         Sort.DoNot: NoSorter,
     }[sort]
