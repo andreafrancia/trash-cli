@@ -36,3 +36,14 @@ class TestRestoreAskingTheUser:
         assert self.input.last_prompt() == 'What file to restore [0..1]: '
         assert self.restorer.mock_calls == []
         assert self.output.events == [Quit()]
+
+    def test_an_index_selected_twice_is_restored_only_once(self):
+        self.input.set_reply('0,0-1')
+
+        self.asking_user.restore_asking_the_user(['trashed_file1',
+                                                  'trashed_file2'], False)
+
+        assert self.restorer.mock_calls == [
+            call.restore_trashed_file('trashed_file1', False),
+            call.restore_trashed_file('trashed_file2', False)]
+        assert self.output.events == []
