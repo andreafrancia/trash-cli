@@ -252,7 +252,7 @@ class TestPut:
                           'files_in_info_dir': ['pippo.trashinfo']}
 
     def test_when_file_move_fails(self):
-        flexmock.flexmock(self.fs).should_receive('shutil_move'). \
+        flexmock.flexmock(self.fs).should_receive('rename'). \
             and_raise(IOError, 'No space left on device')
         self.fs.write_file("pippo", 'content')
 
@@ -283,6 +283,19 @@ class TestPut:
                           'file_pippo_exists': True,
                           'files_in_files_dir': [],
                           'files_in_info_dir': []}
+
+    def test_a_dir_without_write_permission_keeps_its_files(self):
+        self.fs.makedirs('/dir/sub')
+        self.fs.write_file('/dir/sub/file', 'content')
+        self.fs.chmod('/dir', 0o555)
+
+        result = self.run_cmd(['trash-put', '/dir'])
+
+        assert result.exit_code == EX_IOERR
+        assert "Permission denied: '/dir'" in result.stderr[-1]
+        assert self.fs.read_file('/dir/sub/file') == 'content'
+        assert self.fs.ls_aa('/.Trash-123/files') == []
+        assert self.fs.ls_aa('/.Trash-123/info') == []
 
     def test_when_a_error_during_move(self):
         self.fs.write_file("pippo", 'content')

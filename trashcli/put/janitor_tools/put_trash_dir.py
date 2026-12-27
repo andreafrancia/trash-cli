@@ -1,6 +1,7 @@
 import os.path
 from typing import NamedTuple
 
+from trashcli.fslib.clean_move import clean_move
 from trashcli.fslib.rm import remove_or_rmtree
 from trashcli.put.core.either import Either
 from trashcli.put.core.either import Left
@@ -54,4 +55,4 @@ def move_file(fs,  # type: Fs
               ):
     # Using nornpath allow to delete symlink to a dir even if the are
     # specified with traling slash
-    fs.shutil_move(os.path.normpath(src), dest)
+    clean_move(fs, os.path.normpath(src), dest)

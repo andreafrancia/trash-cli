@@ -53,6 +53,14 @@ class FailOnMoveFakeFs(FakeFs):
             raise OSError(errno.EACCES, os.strerror(errno.EACCES), src)
         return super(FailOnMoveFakeFs, self).shutil_move(src, dst)
 
+    def rename(self, src, dst):  # type: (str, str) -> None
+        if src in self._fail_move_on_paths:
+            raise OSError("move failed")
+        if src == self._fail_move_leaving_copy_on_path:
+            # only a move across file systems copies before it fails
+            raise OSError(errno.EXDEV, os.strerror(errno.EXDEV), src)
+        super(FailOnMoveFakeFs, self).rename(src, dst)
+
     def fail_move_on(self, path):
         self._fail_move_on_paths.append(path)
 
