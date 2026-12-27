@@ -1,4 +1,4 @@
-from typing import TypeVar, Generic, List, NamedTuple, Callable
+from typing import TypeVar, Generic, Iterable, List, NamedTuple, Callable
 
 from six.moves import range
 from six import text_type
@@ -135,11 +135,19 @@ def trashed_files_to_restore(input_read,  # type: InputRead
         sequences = parse_indexes(input_read.user_input,
                                   len(input_read.trashed_files))
         file_to_restore = [input_read.trashed_files[index] for index in
-                           sequences.all_indexes()]
+                           unique(sequences.all_indexes())]
         selected_files = SelectedFiles(file_to_restore, input_read.overwrite)
         return Right(selected_files)
     except InvalidEntry as e:
         return Left(Die("Invalid entry: %s" % e))
+
+
+def unique(indexes):  # type: (Iterable[int]) -> List[int]
+    result = []  # type: List[int]
+    for index in indexes:
+        if index not in result:
+            result.append(index)
+    return result
 
 
 class InvalidEntry(Exception):
