@@ -23,7 +23,7 @@ class Sorter(Protocol):
 class NoSorter(Sorter):
     def sort_files(self, trashed_files,  # type: Iterable[TrashedFile]
                    ):  # type: (...) -> Iterable[TrashedFile]
-        return trashed_files
+        return list(trashed_files)
 
 
 class SortFunction(Sorter):
@@ -46,5 +46,5 @@ def sorter_for(sort,  # type: Sort
     return {
         Sort.ByPath: SortFunction(path_ranking),
         Sort.ByDate: SortFunction(date_ranking),
-        Sort.DoNot: NoSorter,
+        Sort.DoNot: NoSorter(),
     }[sort]
