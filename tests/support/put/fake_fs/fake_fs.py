@@ -231,6 +231,12 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs)
             return inode.mode | STICKY_BIT
         return inode.mode
 
+    def owner_of(self, path):  # type: (str) -> int
+        return self._lookup_or_enoent(path, follow_last_link=False).owner
+
+    def chown(self, path, uid):  # type: (str, int) -> None
+        self._lookup_or_enoent(path, follow_last_link=False).owner = uid
+
     def _lookup_or_enoent(self, path, follow_last_link):  # type: (...) -> INode
         try:
             return self._lookup(path, follow_last_link=follow_last_link)

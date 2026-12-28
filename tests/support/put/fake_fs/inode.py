@@ -18,6 +18,7 @@ class INode:
         self.entity = entity
         self.mode = mode
         self.stickiness = stickiness
+        self.owner = 123
 
     def chmod(self, mode):
         self.mode = mode

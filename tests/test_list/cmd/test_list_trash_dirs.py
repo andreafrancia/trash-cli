@@ -60,6 +60,17 @@ class TestListTrashDirs:
         assert output.err_and_out() == ('', '/xdg-data-home/Trash\n'
                                             'parent_is_symlink: /disk/.Trash/123\n')
 
+    def test_reports_when_the_trash_dir_is_a_symlink(self, user):
+        user.add_disk("disk")
+        user.fsx.make_empty_dir(user.root / "elsewhere")
+        user.fsx.fs.symlink(user.root / "elsewhere",
+                            user.trash_dir2("disk").path)
+
+        output = user.run_trash_list('--trash-dirs')
+
+        assert output.err_and_out() == ('', '/xdg-data-home/Trash\n'
+                                            'symlink: /disk/.Trash-123\n')
+
     def test_lists_only_the_trash_dirs_specified_by_the_user(self, user):
         user.add_disk("disk")
 

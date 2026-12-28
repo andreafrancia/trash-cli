@@ -15,7 +15,8 @@ from trashcli.rm.cleanable_trashcan import CleanableTrashcan
 from trashcli.rm.filter import Filter
 from trashcli.rm.list_trashinfo import ListTrashinfos
 from trashcli.trash_dirs_scanner import TrashDirsScanner, TopTrashDirRules, \
-    trash_dir_found, TopTrashDirRulesFs
+    trash_dir_found, trash_dir_skipped_because_symlink, TopTrashDirRulesFs, \
+    symlink_message
 
 
 class RmFileSystemReader(ReadFile,
@@ -82,6 +83,8 @@ class RmCmd:
                         if cmd.matches(original_location):
                             trashcan.delete_trash_info_and_backup_copy(
                                 info_file)
+            elif event == trash_dir_skipped_because_symlink:
+                self.report_error(symlink_message(args[0]))
 
     def unable_to_parse_path(self, trashinfo):  # type: (str) -> None
         self.report_error('{}: unable to parse \'Path\''.format(trashinfo))

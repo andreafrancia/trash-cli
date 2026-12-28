@@ -82,23 +82,26 @@ class TrashDirectories1:
             for path1, volume1 in volume_trash_dir1(volume, self.uid):
                 # Read a shared .Trash/$uid only when its parent is sticky and not a symlink.
                 if self.top_trash_dir_rules.valid_to_be_read(
-                        path1) == top_trash_dir_valid and self._is_trusted(path1):
+                        path1) == top_trash_dir_valid and self._is_trusted(
+                        path1, on_volume=True):
                     yield path1, volume1
             for path1, volume1 in volume_trash_dir2(volume, self.uid):
-                if self._is_trusted(path1):
+                if self._is_trusted(path1, on_volume=True):
                     yield path1, volume1
 
-    def _is_trusted(self, trash_dir):
+    def _is_trusted(self, trash_dir, on_volume=False):
         # Distrust a trash dir if others could plant or redirect its entries.
-        reason = self._distrust_reason(trash_dir)
+        reason = self._distrust_reason(trash_dir, on_volume)
         if reason is not None:
             self.logger.warning(
                 "TrashDir skipped because %s: %s" % (reason, trash_dir))
             return False
         return True
 
-    def _distrust_reason(self, trash_dir):
+    def _distrust_reason(self, trash_dir, on_volume):
         reader = self.top_trash_dir_rules.reader
+        if on_volume and reader.is_symlink(trash_dir):
+            return "it is a symbolic link"
         for sub_dir in ('info', 'files'):
             path = os.path.join(trash_dir, sub_dir)
             if reader.is_symlink(path):

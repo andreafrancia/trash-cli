@@ -60,3 +60,13 @@ class TestWithATopTrashDir:
         assert output.err_and_out() == (
             'TrashDir skipped because parent not sticky: /topdir/.Trash/123\n',
             '')
+
+    def test_should_warn_if_the_trash_dir_is_a_symlink(self, user):
+        user.fsx.make_empty_dir(user.root / "elsewhere")
+        user.fsx.fs.symlink(user.root / "elsewhere",
+                            user.trash_dir2("topdir").path)
+
+        output = user.run_trash_list()
+
+        assert output.err_and_out() == (
+            'TrashDir skipped because of a symlink: /topdir/.Trash-123\n', '')

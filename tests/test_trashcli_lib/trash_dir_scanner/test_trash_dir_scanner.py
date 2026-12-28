@@ -14,7 +14,8 @@ class TestTrashDirScanner:
         scanner = TrashDirsScanner(
             user_info_provider,
             volumes_listing=volumes_listing,
-            top_trash_dir_rules=Mock(),
+            top_trash_dir_rules=Mock(
+                **{'has_symlinks.return_value': False}),
             dir_checker=dir_checker
         )
 

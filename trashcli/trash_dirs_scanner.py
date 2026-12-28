@@ -21,6 +21,8 @@ trash_dir_skipped_because_parent_not_sticky = \
     MyEnum('trash_dir_skipped_because_parent_not_sticky')
 trash_dir_skipped_because_parent_is_symlink = \
     MyEnum('trash_dir_skipped_because_parent_is_symlink')
+trash_dir_skipped_because_symlink = \
+    MyEnum('trash_dir_skipped_because_symlink')
 
 top_trash_dir_does_not_exist = MyEnum('top_trash_dir_does_not_exist')
 top_trash_dir_invalid_because_not_sticky = \
@@ -79,6 +81,13 @@ class TopTrashDirRules:
         else:
             return top_trash_dir_valid
 
+    def has_symlinks(self, trash_dir):  # type: (str) -> bool
+        # emptying through a symlink deletes files outside of the trash dir
+        return any(self.reader.is_symlink(path) for path in (
+            trash_dir,
+            os.path.join(trash_dir, 'info'),
+            os.path.join(trash_dir, 'files')))
+
 
 class TrashDirsScanner:
     def __init__(self,
@@ -95,14 +104,18 @@ class TrashDirsScanner:
     def scan_trash_dirs(self, environ, uid):
         for user_info in self.user_info_provider.get_user_info(environ, uid):
             for path in user_info.home_trash_dir_paths:
-                yield trash_dir_found, TrashDir(path, '/')
+                if user_info.uid == uid:
+                    yield trash_dir_found, TrashDir(path, '/')
+                else:
+                    yield self._found_unless_symlinked(path, '/')
             for volume in self.volumes_listing.list_volumes(environ):
                 top_trash_dir_path = os.path.join(volume, '.Trash',
                                                   str(user_info.uid))
                 result = self.top_trash_dir_rules.valid_to_be_read(
                     top_trash_dir_path)
                 if result == top_trash_dir_valid:
-                    yield trash_dir_found, TrashDir(top_trash_dir_path, volume)
+                    yield self._found_unless_symlinked(top_trash_dir_path,
+                                                       volume)
                 elif result == top_trash_dir_invalid_because_not_sticky:
                     yield trash_dir_skipped_because_parent_not_sticky, (
                         top_trash_dir_path,)
@@ -112,7 +125,13 @@ class TrashDirsScanner:
                 alt_top_trash_dir = os.path.join(volume,
                                                  '.Trash-%s' % user_info.uid)
                 if self.dir_checker.path_isdir(alt_top_trash_dir):
-                    yield trash_dir_found, TrashDir(alt_top_trash_dir, volume)
+                    yield self._found_unless_symlinked(alt_top_trash_dir,
+                                                       volume)
+
+    def _found_unless_symlinked(self, path, volume):
+        if self.top_trash_dir_rules.has_symlinks(path):
+            return trash_dir_skipped_because_symlink, (path,)
+        return trash_dir_found, TrashDir(path, volume)
 
 
 def only_found(events, # type: Iterable[TrashDir]
@@ -120,3 +139,7 @@ def only_found(events, # type: Iterable[TrashDir]
     for event, args in events:
         if event == trash_dir_found:
             yield args
+
+
+def symlink_message(path):  # type: (str) -> str
+    return "TrashDir skipped because of a symlink: %s" % path

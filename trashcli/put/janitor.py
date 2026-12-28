@@ -40,6 +40,7 @@ class Janitor:
                  backend,  # type: LoggerBackend
                  randint,  # type: IntGenerator
                  ):
+        self.fs = fs
         self.trash_dir = PutTrashDir(fs)
         self.trashing_checker = TrashDirChecker(fs)
         self.info_dir = TrashInfoCreator(fs, clock)
@@ -75,6 +76,15 @@ class Janitor:
         trashed_file = self.persister.persist(trashinfo_data.value(), log_data)
         if isinstance(trashed_file, Left):
             return make_error(trashed_file)
+
+        owner = self.security_check.check_trash_dir_owner(
+            candidate, trashed_file.value().trashinfo_path)
+        if isinstance(owner, Left):
+            try:
+                self.fs.remove(trashed_file.value().trashinfo_path)
+            except OSError:
+                pass  # the drive of another user can forbid it
+            return make_error(owner)
 
         trashed = self.trash_dir.try_trash(trashee.path, trashed_file.value())
         if isinstance(trashed, Left):

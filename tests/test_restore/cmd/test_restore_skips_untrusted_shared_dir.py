@@ -1,3 +1,5 @@
+import pytest
+
 from tests.support.dates import date_at
 from tests.support.put.fake_fs.fake_fs import FakeFs
 from tests.support.trash_dirs.given_trash import \
@@ -61,3 +63,16 @@ class TestRestoreSkipsUntrustedSharedDir:
         assert '/from-shared' not in output
         assert '/from-private' in output
         assert HOME + '/from-home' in output
+
+    @pytest.mark.parametrize('trash_dir, trashed_file, is_read', [
+        (SHARED_TRASH, '/from-shared', False),
+        (PRIVATE_TRASH, '/from-private', False),
+        (HOME_TRASH, HOME + '/from-home', True),
+    ])
+    def test_only_the_home_trash_can_be_a_symlink(
+            self, trash_dir, trashed_file, is_read):
+        self.fs.set_sticky_bit('/.Trash')
+        self.fs.shutil_move(trash_dir, '/elsewhere')
+        self.fs.symlink('/elsewhere', trash_dir)
+
+        assert (trashed_file in self.restore_output()) == is_read

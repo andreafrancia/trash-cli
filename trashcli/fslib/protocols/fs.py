@@ -128,6 +128,10 @@ class Fs(Protocol):
         raise NotImplementedError
 
     @abstractmethod
+    def owner_of(self, path):  # type: (str) -> int
+        raise NotImplementedError
+
+    @abstractmethod
     def path_lexists(self, path):  # type: (str) -> bool
         raise NotImplementedError
 

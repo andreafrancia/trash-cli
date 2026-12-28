@@ -16,6 +16,9 @@ from trashcli.lib.environ import Environ
 from trashcli.lib.my_input import RealInput
 from trashcli.lib.trash_dir_reader import TrashDirReader
 from trashcli.list.trash_dir_selector import TrashDirsSelector
+from trashcli.trash_dirs_scanner import symlink_message
+from trashcli.trash_dirs_scanner import trash_dir_found
+from trashcli.trash_dirs_scanner import trash_dir_skipped_because_symlink
 
 
 class EmptyActionArgs(
@@ -40,6 +43,7 @@ class EmptyAction:
                  volumes,  # type: VolumeOfFs
                  console,  # type: Console
                  ):  # type: (...) -> None
+        self.console = console
         self.selector = TrashDirsSelector.make(volumes_listing, fs, volumes)
         trash_dir_reader = TrashDirReader(fs)
         delete_mode = DeleteAccordingDate(fs, clock)
@@ -50,15 +54,30 @@ class EmptyAction:
     def run_action(self,
                    args,  # type: EmptyActionArgs
                    ):  # type: (...) -> None
-        trash_dirs = self.selector.select(args.all_users,
-                                          args.user_specified_trash_dirs,
-                                          args.environ,
-                                          args.uid)
         delete_pass = self.guard.ask_the_user(args.interactive,
-                                              trash_dirs)
+                                              self._find_trash_dirs(args))
         if delete_pass.ok_to_empty:
-            self.emptier.do_empty(delete_pass.trash_dirs, args.environ,
+            trash_dirs = delete_pass.trash_dirs
+            if args.interactive:
+                # a trash dir can be replaced while the question is open
+                trash_dirs = (event for event in self._find_trash_dirs(args)
+                              if event in delete_pass.trash_dirs
+                              or event[0] != trash_dir_found)
+            self.emptier.do_empty(self._report_symlinks(trash_dirs),
+                                  args.environ,
                                   args.days, args.dry_run, args.verbose)
+
+    def _find_trash_dirs(self, args):
+        return self.selector.select(args.all_users,
+                                    args.user_specified_trash_dirs,
+                                    args.environ,
+                                    args.uid)
+
+    def _report_symlinks(self, trash_dirs):
+        for event, trash_dir in trash_dirs:
+            if event == trash_dir_skipped_because_symlink:
+                self.console.print_error(symlink_message(trash_dir[0]))
+            yield event, trash_dir
 
 
 class _Fs(Protocol):

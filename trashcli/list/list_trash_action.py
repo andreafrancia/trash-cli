@@ -20,6 +20,8 @@ from trashcli.trash_dirs_scanner import \
     trash_dir_skipped_because_parent_is_symlink
 from trashcli.trash_dirs_scanner import \
     trash_dir_skipped_because_parent_not_sticky
+from trashcli.trash_dirs_scanner import trash_dir_skipped_because_symlink
+from trashcli.trash_dirs_scanner import symlink_message
 
 
 def quote_nothing(name):
@@ -128,6 +130,9 @@ class ListTrash:
                 msg = Error(
                     self.top_trashdir_skipped_because_parent_is_symlink(path))
                 yield msg
+            elif event == trash_dir_skipped_because_symlink:
+                path, = event_args
+                yield Error(symlink_message(path))
 
     def _print_trashinfo(self,
                          volume,

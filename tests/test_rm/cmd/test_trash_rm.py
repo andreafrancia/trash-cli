@@ -27,3 +27,15 @@ class TestTrashRmCmdRun:
         self.user.run_rm([''])
 
         assert '' == self.user.stderr
+
+    def test_a_symlinked_trash_dir_is_reported(self, fs):  # type: (Fs) -> None
+        fs.mkdirs('/docs/files')
+        fs.mkdirs('/vol1')
+        fs.symlink('/docs', '/vol1/.Trash-%s' % self.user.uid)
+        self.user.add_volume('/vol1')
+
+        self.user.run_rm(['*'])
+
+        assert self.user.stderr == (
+            'trash-rm: TrashDir skipped because of a symlink: '
+            '/vol1/.Trash-%s\n' % self.user.uid)

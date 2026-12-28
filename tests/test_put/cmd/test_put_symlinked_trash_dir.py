@@ -26,6 +26,17 @@ class TestPutSymlinkedTrashDir:
         assert self.fs.path_exists("/foo")
         assert not self.fs.path_exists('/.Trash-123/files')
 
+    def test_it_does_not_trash_into_a_symlinked_trash_dir(self):
+        self.fs.touch("/foo")
+        self.fs.makedirs("/somewhere-else")
+        self.fs.symlink("/somewhere-else", "/.Trash-123")
+
+        result = self.run_cmd(['trash-put', '/foo'])
+
+        assert self.fs.path_exists("/foo")
+        assert self.fs.listdir("/somewhere-else") == []
+        assert 'it should not be a symlink: /.Trash-123' in str(result.stderr)
+
     def run_cmd(self, args):
         stderr = StringIO()
         backend = RecordingBackend(stderr)

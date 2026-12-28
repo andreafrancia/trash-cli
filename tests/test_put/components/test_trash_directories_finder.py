@@ -2,7 +2,8 @@ from tests.support.py2mock import Mock
 from trashcli.fslib.protocols.volume_of import VolumeOfFs
 
 from trashcli.put.core.candidate import Candidate
-from trashcli.put.core.check_type import NoCheck, TopTrashDirCheck
+from trashcli.put.core.check_type import NoCheck, TopTrashDirCheck, \
+    AltTopTrashDirCheck
 from trashcli.put.core.path_maker_type import PathMakerType
 from trashcli.put.gate import Gate
 from trashcli.put.trash_directories_finder import TrashDirectoriesFinder
@@ -30,7 +31,7 @@ class TestTrashDirectoriesFinder:
                       check_type=TopTrashDirCheck, gate=Gate.SameVolume),
             Candidate(trash_dir_path='/volume/.Trash-123', volume='/volume',
                       path_maker_type=PathMakerType.RelativePaths,
-                      check_type=NoCheck, gate=Gate.SameVolume),
+                      check_type=AltTopTrashDirCheck, gate=Gate.SameVolume),
             Candidate(trash_dir_path='~/.local/share/Trash',
                       volume='volume_of(~/.local/share/Trash)',
                       path_maker_type=PathMakerType.AbsolutePaths,
