@@ -29,8 +29,5 @@ class EmptyFs(Protocol):
     def read_file(self, path):
         raise NotImplementedError
 
-    def remove(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    def shutil_rmtree(self, path):  # type: (str) -> None
+    def remove_below(self, base, path):  # type: (str, str) -> None
         raise NotImplementedError

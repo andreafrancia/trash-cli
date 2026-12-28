@@ -21,6 +21,10 @@ class Env:
     def path(self, name):
         return self.base + '/' + name
 
+    def skip_on_old_python(self):
+        if self.is_real and not hasattr(os, 'supports_dir_fd'):
+            pytest.skip('it needs Python 3.3')
+
     def umask(self):
         return self._umask
 

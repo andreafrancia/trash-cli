@@ -1,4 +1,7 @@
+import os
 from abc import abstractmethod
+from typing import Optional
+
 from trashcli.compat import Protocol
 
 
@@ -24,30 +27,30 @@ class _RemoveOrRmtreeFs(Protocol):
         raise NotImplementedError
 
 
-def remove_file2(fs, path):  # type: (_RemoveFile2Fs, str) -> None
-    try:
-        fs.remove(path)
-    except OSError:
-        fs.shutil_rmtree(path)
+def remove_file2(fs,  # type: _RemoveFile2Fs
+                 path,  # type: str
+                 base=None,  # type: Optional[str]
+                 ):  # type: (...) -> None
+    """No symlink below base is followed. By default base is the parent."""
+    fs.remove_below(base or os.path.dirname(path), path)
 
 
 class _RemoveFile2Fs(Protocol):
-    def remove(self, path):  # type: (str) -> None
+    def remove_below(self, base, path):  # type: (str, str) -> None
         raise NotImplementedError
 
-    def shutil_rmtree(self, path):  # type: (str) -> None
-        raise NotImplementedError
 
-def remove_file_if_exists(fs, path):  # type: (_RemoveFileIfExistsFs, str) -> None
+def remove_file_if_exists(fs,  # type: _RemoveFileIfExistsFs
+                          path,  # type: str
+                          base=None,  # type: Optional[str]
+                          ):  # type: (...) -> None
     if fs.path_lexists(path):
-        remove_file2(fs, path)
+        remove_file2(fs, path, base)
+
 
 class _RemoveFileIfExistsFs(Protocol):
     def path_lexists(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
-    def remove(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    def shutil_rmtree(self, path):  # type: (str) -> None
+    def remove_below(self, base, path):  # type: (str, str) -> None
         raise NotImplementedError

@@ -86,6 +86,10 @@ class Fs(Protocol):
         raise NotImplementedError
 
     @abstractmethod
+    def remove_below(self, base, path):  # type: (str, str) -> None
+        raise NotImplementedError
+
+    @abstractmethod
     def readlink(self, path):  # type: (str) -> str
         raise NotImplementedError
 

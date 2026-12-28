@@ -8,6 +8,7 @@ from trashcli.fslib.real.real_is_world_writable import RealIsWorldWritable
 from trashcli.fslib.real.real_move import RealShUtilMove
 from trashcli.fslib.real.real_atomic_write import RealAtomicWrite
 from trashcli.fslib.real.real_read_file import RealReadFile
+from trashcli.fslib.real.real_remove_below import RealRemoveBelow
 from trashcli.fslib.real.real_volume_of import RealVolumeOfFs
 from trashcli.fslib.real.real_write_file import RealWriteFile
 from trashcli.fslib.real.real_mk_dirs import RealMkDirs
@@ -96,6 +97,9 @@ class RealFs(Fs):
 
     def shutil_rmtree(self, path):  # type: (str) -> None
         shutil.rmtree(path)
+
+    def remove_below(self, base, path):  # type: (str, str) -> None
+        RealRemoveBelow().remove_below(base, path)
 
     def is_symlink(self, path):
         return os.path.islink(path)

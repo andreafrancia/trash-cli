@@ -25,10 +25,7 @@ class RmFileSystemReader(ReadFile,
     def path_lexists(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
-    def remove(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    def shutil_rmtree(self, path):  # type: (str) -> None
+    def remove_below(self, base, path):  # type: (str, str) -> None
         raise NotImplementedError
 
 
@@ -70,9 +67,9 @@ class RmCmd:
                                    TopTrashDirRules(self.file_reader),
                                    self.file_reader)
 
-        for event, args in scanner.scan_trash_dirs(self.environ, uid):
+        for event, trash_dir in scanner.scan_trash_dirs(self.environ, uid):
             if event == trash_dir_found:
-                path, volume = args
+                path, volume = trash_dir
                 for type, arg in listing.list_from_volume_trashdir(path,
                                                                    volume):
                     if type == 'unable_to_parse_path':
@@ -81,7 +78,7 @@ class RmCmd:
                         original_location, info_file = arg
                         if cmd.matches(original_location):
                             trashcan.delete_trash_info_and_backup_copy(
-                                info_file)
+                                info_file, trash_dir.base)
 
     def unable_to_parse_path(self, trashinfo):  # type: (str) -> None
         self.report_error('{}: unable to parse \'Path\''.format(trashinfo))

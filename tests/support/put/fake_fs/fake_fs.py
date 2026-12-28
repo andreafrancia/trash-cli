@@ -300,6 +300,32 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs)
         self._require_can_unlink_from(os.path.dirname(path), path)
         self._remove_entry(path)
 
+    def remove_below(self, base, path):  # type: (str, str) -> None
+        self._lookup_or_enoent(base, follow_last_link=True)
+        parent = base
+        for name in os.path.relpath(path, base).split('/')[:-1]:
+            parent = os.path.join(parent, name)
+            if self.is_symlink(parent):
+                raise OSError(errno.ENOTDIR, "Not a directory", parent)
+        self._remove_read_only_too(self._join_cwd(path))
+
+    def _remove_read_only_too(self, path):
+        inode = self._lookup_or_enoent(path, follow_last_link=False)
+        if not isinstance(inode.entity, Directory):
+            self.remove(path)
+            return
+        if inode.mode & 0o400 == 0:
+            raise OSError(errno.EACCES, "Permission denied", path)
+        mode = inode.mode
+        inode.chmod(mode | 0o700)
+        try:
+            for name in self.ls_aa(path):
+                self._remove_read_only_too(os.path.join(path, name))
+            self.rmdir(path)
+        except OSError:
+            inode.chmod(mode)
+            raise
+
     def _rmtree_content(self, path, inode):
         # like shutil.rmtree(), it removes what it can before failing
         if inode.mode & 0o400 == 0:
