@@ -40,7 +40,8 @@ class FileTrasher:
             self.logger.log_put(self.reporter.trash_dir_with_volume(candidate),
                                 context.log_data)
             trashing = self.janitor.trash_file_in(
-                candidate, context.log_data, context.environ, trashee)
+                candidate, context.log_data, context.environ, trashee,
+                context.uid)
             if trashing.succeeded():
                 self.logger.log_put(
                     self.reporter.file_has_been_trashed_in_as(path,

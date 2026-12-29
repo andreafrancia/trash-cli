@@ -1,12 +1,12 @@
 # Copyright (C) 2022 Andrea Francia Bereguardo(PV) Italy
 from typing import Iterable
 
-from trashcli.compat import Protocol
 from trashcli.empty.console import Console
 from trashcli.empty.delete_according_date import DeleteAccordingDate
-from trashcli.fslib import rm
 from trashcli.lib.environ import Environ
 from trashcli.lib.path_of_backup_copy import path_of_backup_copy
+from trashcli.lib.remove_from_trash import (
+    RemoveFromTrashFs, remove_from_trash)
 from trashcli.lib.trash_dir_reader import TrashDirReader
 from trashcli.trash_dirs_scanner import TrashDir, only_found
 
@@ -16,7 +16,7 @@ class Emptier:
                  delete_mode,  # type: DeleteAccordingDate
                  trash_dir_reader,  # type: TrashDirReader
                  console,  # type: Console
-                 fs,  # type: _Fs
+                 fs,  # type: RemoveFromTrashFs
                  ):  # type: (...) -> None
         self.console = console
         self.delete_mode = delete_mode
@@ -37,7 +37,7 @@ class Emptier:
                 if verbose:
                     self.console.print_removing(path)
                 try:
-                    rm.remove_file_if_exists(self.fs, path)
+                    remove_from_trash(self.fs, path, environ)
                 except OSError:
                     self.console.print_cannot_remove_error(path)
 
@@ -56,14 +56,3 @@ class Emptier:
             for orphan in self.trash_dir_reader.list_orphans(
                     trash_dir.path):
                 yield orphan
-
-
-class _Fs(Protocol):
-    def path_lexists(self, path):  # type: (str) -> bool
-        raise NotImplementedError
-
-    def remove(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    def shutil_rmtree(self, path):  # type: (str) -> None
-        raise NotImplementedError

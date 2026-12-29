@@ -2,10 +2,10 @@
 import pytest
 
 from tests.support.dirs.temp_dir import temp_dir_fixture
-from tests.support.fs_fixture import real_fs_fixture
+from tests.support.fs_fixture import fake_fs_fixture
 from tests.test_list.cmd.support.trash_list_user import trash_list_user
 
-fs = real_fs_fixture
+fs = fake_fs_fixture
 temp_dir = temp_dir_fixture
 user = trash_list_user
 
@@ -50,6 +50,18 @@ class TestWithATopTrashDir:
 
         assert output.whole_output() == (
             'TrashDir skipped because parent not sticky: /topdir/.Trash/123\n')
+
+    def test_it_should_skip_the_trash_dir_of_another_user(self, user):
+        user.trash_dir1("topdir").make_parent_sticky()
+        user.trash_dir1("topdir").add_a_valid_trashinfo()
+        user.fs.set_owner(user.trash_dir1("topdir").path, 456)
+
+        output = user.run_trash_list()
+
+        assert output.err_and_out() == (
+            'TrashDir skipped because it, its info dir or its files dir is a '
+            'symlink or belongs to another user: /topdir/.Trash/123\n',
+            '')
 
     def test_it_should_skip_a_symlink(self, user):
         user.trash_dir1("topdir").make_parent_symlink()

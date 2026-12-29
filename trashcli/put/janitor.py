@@ -53,8 +53,9 @@ class Janitor:
                       log_data,  # type: LogData
                       environ,  # type: Environ
                       trashee,  # type: Trashee
+                      uid,  # type: int
                       ):  # type: (...) -> PersistInfoResult
-        secure = self.security_check.check_trash_dir_is_secure(candidate)
+        secure = self.security_check.check_trash_dir_is_secure(candidate, uid)
         if isinstance(secure, Left):
             return make_error(secure)
 
@@ -66,6 +67,11 @@ class Janitor:
         dirs_creation = self.dir_creator.make_candidate_dirs(candidate)
         if isinstance(dirs_creation, Left):
             return make_error(dirs_creation)
+
+        # a network drive can give the new dirs to another user
+        secure = self.security_check.check_trash_dir_is_secure(candidate, uid)
+        if isinstance(secure, Left):
+            return make_error(secure)
 
         trashinfo_data = self.info_dir.make_trashinfo_data(
             trashee.path, candidate)

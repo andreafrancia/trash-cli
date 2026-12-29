@@ -1,10 +1,14 @@
 from trashcli.compat import Protocol
 from trashcli.compat import TYPE_CHECKING
+from trashcli.lib.remove_from_trash import RemoveFromTrashFs
 
 if TYPE_CHECKING:
     from typing import List
 
-class EmptyFs(Protocol):
+class EmptyFs(RemoveFromTrashFs, Protocol):
+    def get_owner(self, path):  # type: (str) -> int
+        raise NotImplementedError
+
     def is_sticky_dir(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
@@ -23,14 +27,5 @@ class EmptyFs(Protocol):
     def path_isdir(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
-    def path_lexists(self, path):  # type: (str) -> bool
-        raise NotImplementedError
-
     def read_file(self, path):
-        raise NotImplementedError
-
-    def remove(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    def shutil_rmtree(self, path):  # type: (str) -> None
         raise NotImplementedError

@@ -5,7 +5,7 @@ import sys
 from trashcli.compat import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import List
+    from typing import Iterable, List, Tuple
 
 from trashcli.fslib.protocols.fs import Fs
 from trashcli.fslib.real.real_fs import RealFs
@@ -30,6 +30,19 @@ def main():  # type: () -> int
 class RmFileSystemReaderImpl(RmFileSystemReader):
     def __init__(self, fs):  # type: (Fs) -> None
         self.fs = fs
+
+    def fchmod(self, fd, mode):  # type: (int, int) -> None
+        return self.fs.fchmod(fd, mode)
+
+    def fget_mod(self, fd):  # type: (int) -> int
+        return self.fs.fget_mod(fd)
+
+    def fwalk(self, top):
+        # type: (str) -> Iterable[Tuple[str, List[str], List[str], int]]
+        return self.fs.fwalk(top)
+
+    def get_owner(self, path):  # type: (str) -> int
+        return self.fs.get_owner(path)
 
     def is_sticky_dir(self, path):  # type: (str) -> bool
         return self.fs.is_sticky_dir(path)

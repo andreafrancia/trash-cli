@@ -32,9 +32,10 @@ STICKY_BIT = 0o1000
 
 
 class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs):
-    def __init__(self, cwd='/'):
+    def __init__(self, cwd='/', uid=123):
         super(FakeFs, self).__init__()
-        self.root_inode = make_inode_dir('/', 0o755, None)
+        self.uid = uid
+        self.root_inode = make_inode_dir('/', 0o755, None, uid)
         self.root = self.root_inode.directory()
         self.cwd = cwd
         self._finding_all = False
@@ -230,6 +231,32 @@ class FakeFs(FakeVolumeOfFs, Fs, DirReaderFs, IsStickyDir, IsSymLink, RestoreFs)
         if inode.stickiness is Stickiness.sticky:
             return inode.mode | STICKY_BIT
         return inode.mode
+
+    def get_owner(self, path):  # type: (str) -> int
+        # like os.lstat(), it does not follow the last symlink
+        return self._lookup_or_enoent(path, follow_last_link=False).owner
+
+    def set_owner(self, path, uid):  # type: (str, int) -> None
+        self._lookup_or_enoent(path, follow_last_link=False).owner = uid
+
+    def fwalk(self, top):
+        # like os.fwalk(), here the path of a dir stands for its descriptor
+        names = self.listdir(top)
+        dirs = [n for n in names if self.path_isdir(os.path.join(top, n))]
+        files = [n for n in names if n not in dirs]
+        yield top, dirs, files, top
+        for path in [os.path.join(top, name) for name in dirs]:
+            if not self.is_symlink(path):
+                for entry in self.fwalk(path):
+                    yield entry
+
+    def fget_mod(self, fd):
+        return self.get_mod(fd)
+
+    def fchmod(self, fd, mode):
+        if self.get_owner(fd) != self.uid:
+            raise OSError(errno.EPERM, "Operation not permitted", fd)
+        self.chmod(fd, mode)
 
     def _lookup_or_enoent(self, path, follow_last_link):  # type: (...) -> INode
         try:

@@ -10,26 +10,22 @@ from trashcli.fslib.protocols.read_file import ReadFile
 from trashcli.fslib.protocols.dir_reader_fs import DirReaderFs
 from trashcli.fslib.protocols.volumes_listing import VolumesListing
 from trashcli.lib.environ import Environ
+from trashcli.lib.remove_from_trash import RemoveFromTrashFs
 from trashcli.lib.single_user_info_provider import SingleUserInfoProvider
 from trashcli.rm.cleanable_trashcan import CleanableTrashcan
 from trashcli.rm.filter import Filter
 from trashcli.rm.list_trashinfo import ListTrashinfos
 from trashcli.trash_dirs_scanner import TrashDirsScanner, TopTrashDirRules, \
-    trash_dir_found, TopTrashDirRulesFs
+    trash_dir_found, TopTrashDirRulesFs, skipped_because_not_own, \
+    trash_dir_skipped_because_not_own
 
 
 class RmFileSystemReader(ReadFile,
                          DirReaderFs,
                          TopTrashDirRulesFs,
+                         RemoveFromTrashFs,
                          Protocol):
-    def path_lexists(self, path):  # type: (str) -> bool
-        raise NotImplementedError
-
-    def remove(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    def shutil_rmtree(self, path):  # type: (str) -> None
-        raise NotImplementedError
+    pass
 
 
 class RmCmd:
@@ -59,7 +55,7 @@ class RmCmd:
             self.exit_code = 8
             return
 
-        trashcan = CleanableTrashcan(self.file_reader)
+        trashcan = CleanableTrashcan(self.file_reader, self.environ)
         cmd = Filter(args[0])
 
         listing = ListTrashinfos.make(self.file_reader, self.file_reader)
@@ -82,6 +78,8 @@ class RmCmd:
                         if cmd.matches(original_location):
                             trashcan.delete_trash_info_and_backup_copy(
                                 info_file)
+            elif event == trash_dir_skipped_because_not_own:
+                self.report_error(skipped_because_not_own(*args))
 
     def unable_to_parse_path(self, trashinfo):  # type: (str) -> None
         self.report_error('{}: unable to parse \'Path\''.format(trashinfo))

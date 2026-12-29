@@ -1,10 +1,10 @@
 import pytest
 
 from tests.support.dirs.temp_dir import temp_dir_fixture
-from tests.support.fs_fixture import real_fs_fixture
+from tests.support.fs_fixture import fake_fs_fixture
 from tests.test_list.cmd.support.trash_list_user import trash_list_user
 
-fs = real_fs_fixture
+fs = fake_fs_fixture
 temp_dir = temp_dir_fixture
 user = trash_list_user
 
@@ -59,6 +59,16 @@ class TestListTrashDirs:
 
         assert output.err_and_out() == ('', '/xdg-data-home/Trash\n'
                                             'parent_is_symlink: /disk/.Trash/123\n')
+
+    def test_reports_the_trash_dir_of_another_user(self, user):
+        user.add_disk("disk")
+        user.fsx.make_empty_dir(user.trash_dir2("disk").path)
+        user.fs.set_owner(user.trash_dir2("disk").path, 456)
+
+        output = user.run_trash_list('--trash-dirs')
+
+        assert output.err_and_out() == ('', '/xdg-data-home/Trash\n'
+                                            'not_own: /disk/.Trash-123\n')
 
     def test_lists_only_the_trash_dirs_specified_by_the_user(self, user):
         user.add_disk("disk")

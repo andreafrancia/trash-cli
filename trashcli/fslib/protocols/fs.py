@@ -128,6 +128,23 @@ class Fs(Protocol):
         raise NotImplementedError
 
     @abstractmethod
+    def get_owner(self, path):  # type: (str) -> int
+        raise NotImplementedError
+
+    @abstractmethod
+    def fwalk(self, top):
+        # type: (str) -> Iterable[Tuple[str, List[str], List[str], int]]
+        raise NotImplementedError
+
+    @abstractmethod
+    def fget_mod(self, fd):  # type: (int) -> int
+        raise NotImplementedError
+
+    @abstractmethod
+    def fchmod(self, fd, mode):  # type: (int, int) -> None
+        raise NotImplementedError
+
+    @abstractmethod
     def path_lexists(self, path):  # type: (str) -> bool
         raise NotImplementedError
 

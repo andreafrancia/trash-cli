@@ -7,6 +7,9 @@ class RestoreFs(Protocol):
     def getcwd_as_realpath(self):  # type: () -> str
         raise NotImplementedError
 
+    def get_owner(self, path):  # type: (str) -> int
+        raise NotImplementedError
+
     def is_sticky_dir(self, path):  # type: (str) -> bool
         raise NotImplementedError
 

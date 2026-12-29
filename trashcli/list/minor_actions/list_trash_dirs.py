@@ -4,6 +4,7 @@ from typing import List, NamedTuple
 
 from trashcli.lib.action import Action
 from trashcli.trash_dirs_scanner import trash_dir_found, \
+    trash_dir_skipped_because_not_own, \
     trash_dir_skipped_because_parent_not_sticky, \
     trash_dir_skipped_because_parent_is_symlink
 
@@ -40,3 +41,5 @@ class ListTrashDirs(Action):
             elif event == trash_dir_skipped_because_parent_is_symlink:
                 path = event_args
                 print("parent_is_symlink: %s" % (path), file=self.out)
+            elif event == trash_dir_skipped_because_not_own:
+                print("not_own: %s" % event_args, file=self.out)

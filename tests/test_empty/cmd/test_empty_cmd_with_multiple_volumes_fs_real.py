@@ -1,4 +1,5 @@
 # Copyright (C) 2011-2022 Andrea Francia Bereguardo(PV) Italy
+import os
 from typing import Dict
 
 import pytest
@@ -43,22 +44,22 @@ class TestEmptyCmdWithMultipleVolumesFs:
 
     def test_it_removes_trashinfos_from_method_1_dir(
             self, fs):  # type: (Fs) -> None
+        trashinfo = '.Trash/%s/info/foo.trashinfo' % os.getuid()
         self.fsx.make_proper_top_trash_dir(self.top_dir / '.Trash')
-        self.fsx.make_empty_file(self.top_dir / '.Trash/123/info/foo.trashinfo')
+        self.fsx.make_empty_file(self.top_dir / trashinfo)
 
-        self.empty_cmd.run_cmd([], self.environ, uid=123)
+        self.empty_cmd.run_cmd([], self.environ, uid=os.getuid())
 
-        assert not fs.path_exists(
-            self.top_dir / '.Trash/123/info/foo.trashinfo')
+        assert not fs.path_exists(self.top_dir / trashinfo)
 
     def test_it_removes_trashinfos_from_method_2_dir(
             self, fs):  # type: (Fs) -> None
-        self.fsx.make_empty_file(self.top_dir / '.Trash-123/info/foo.trashinfo')
+        trashinfo = '.Trash-%s/info/foo.trashinfo' % os.getuid()
+        self.fsx.make_empty_file(self.top_dir / trashinfo)
 
-        self.empty_cmd.run_cmd([], self.environ, uid=123)
+        self.empty_cmd.run_cmd([], self.environ, uid=os.getuid())
 
-        assert not fs.path_exists(
-            self.top_dir / '.Trash-123/info/foo.trashinfo')
+        assert not fs.path_exists(self.top_dir / trashinfo)
 
     def test_it_removes_trashinfo_from_specified_trash_dir(
             self, fs):  # type: (Fs) -> None

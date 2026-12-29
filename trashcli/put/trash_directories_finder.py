@@ -6,7 +6,8 @@ from trashcli.lib.environ import Environ
 from trashcli.lib.trash_dirs import (
     volume_trash_dir1, volume_trash_dir2, home_trash_dir)
 from trashcli.put.core.candidate import Candidate
-from trashcli.put.core.check_type import NoCheck, TopTrashDirCheck
+from trashcli.put.core.check_type import (
+    AltTopTrashDirCheck, NoCheck, TopTrashDirCheck)
 from trashcli.put.core.path_maker_type import PathMakerType
 from trashcli.put.gate import Gate
 
@@ -47,7 +48,7 @@ class TrashDirectoriesFinder:
                 Candidate(trash_dir_path=path,
                           volume=volume,
                           path_maker_type=PathMakerType.RelativePaths,
-                          check_type=NoCheck,
+                          check_type=AltTopTrashDirCheck,
                           gate=Gate.SameVolume))
 
         if specific_trash_dir:
