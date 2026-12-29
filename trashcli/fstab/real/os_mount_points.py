@@ -17,6 +17,7 @@ def os_mount_points():
         # https://github.com/andreafrancia/trash-cli/issues/255
         'fuse.mergerfs',
         'fuse.gocryptfs',
+        'fuse.gcsfuse',
         'virtiofs',
     ]
 
