@@ -7,6 +7,7 @@ from tests.support.trash_dirs.given_trash import \
 from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
 from trashcli.fslib.find_all import find_all
+from trashcli.put.format_trash_info import format_trashinfo
 
 a_date = jan_11_2001()
 
@@ -105,6 +106,22 @@ class TestRestore2:
         assert 'move failed\n' == res.stderr
         assert ['b.txt'] == self.fs.listdir('/cwd')
         assert ['a.txt.trashinfo'] == self.fs.listdir('/data_home/Trash/info')
+
+    def test_a_dir_without_write_permission_stays_in_the_trash(self):
+        self.trash.has_file('/data_home/Trash/info/dir.trashinfo',
+                            format_trashinfo('/cwd/dir', a_date))
+        self.trash.has_file('/data_home/Trash/files/dir/sub/file', 'content')
+        self.fs.chmod('/data_home/Trash/files/dir', 0o555)
+
+        res = self.cmd_run(['trash-restore'], reply='0', from_dir='/cwd')
+
+        assert res.exit_code == 1
+        assert res.stderr == ("[Errno 13] Permission denied: "
+                              "'/data_home/Trash/files/dir'\n")
+        assert not self.fs.path_exists('/cwd/dir')
+        assert self.fs.read_file(
+            '/data_home/Trash/files/dir/sub/file') == 'content'
+        assert self.fs.path_exists('/data_home/Trash/info/dir.trashinfo')
 
     def test_when_user_reply_with_not_number(self):
         self.trash.has_trashed_file('/cwd/parent/foo.txt', '/data_home/Trash',

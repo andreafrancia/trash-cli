@@ -40,6 +40,9 @@ class RestoreFs(Protocol):
     def remove(self, path):  # type: (str) -> None
         raise NotImplementedError
 
+    def rename(self, src, dst):  # type: (str, str) -> None
+        raise NotImplementedError
+
     def shutil_move(self, src, dst):  # type: (str, str) -> None
         raise NotImplementedError
 
