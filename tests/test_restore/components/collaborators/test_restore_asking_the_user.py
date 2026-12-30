@@ -22,7 +22,8 @@ class TestRestoreAskingTheUser:
         self.asking_user.restore_asking_the_user(['trashed_file1',
                                                   'trashed_file2'], False)
 
-        assert self.input.last_prompt() == 'What file to restore [0..1]: '
+        assert self.input.last_prompt() == (
+            'What file to restore [0..1] (hit Return to cancel): ')
         assert self.restorer.mock_calls == [
             call.restore_trashed_file('trashed_file1', False)]
         assert self.output.events == []
@@ -33,6 +34,7 @@ class TestRestoreAskingTheUser:
         self.asking_user.restore_asking_the_user(['trashed_file1',
                                                   'trashed_file2'], False)
 
-        assert self.input.last_prompt() == 'What file to restore [0..1]: '
+        assert self.input.last_prompt() == (
+            'What file to restore [0..1] (hit Return to cancel): ')
         assert self.restorer.mock_calls == []
         assert self.output.events == [Quit()]

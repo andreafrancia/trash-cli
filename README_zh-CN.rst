@@ -54,7 +54,7 @@ trash-cli 提供以下命令：
    2 2007-08-30 12:39:41 /home/andrea/bar2
    3 2007-08-30 12:39:41 /home/andrea/foo2
    4 2007-08-30 12:39:41 /home/andrea/foo
-   What file to restore [0..4]: 4
+   What file to restore [0..4] (hit Return to cancel): 4
    $ ls foo
    foo
 
@@ -69,7 +69,7 @@ trash-cli 提供以下命令：
     $ echo "new">foo
     $ trash-restore --overwrite
     0 2022-11-01 22:15:00 /home/andrea/foo
-    What file to restore [0..0]: 0
+    What file to restore [0..0] (hit Return to cancel): 0
     $ cat foo
     original
 
@@ -82,7 +82,7 @@ trash-cli 提供以下命令：
    1 2007-08-30 12:39:41 /home/andrea/bar
    2 2007-08-30 12:39:41 /home/andrea/bar2
    3 2007-08-30 12:39:41 /home/andrea/foo2
-   What file to restore [0..3]: 0-2, 3
+   What file to restore [0..3] (hit Return to cancel): 0-2, 3
    $ ls foo bar bar2 foo2
    foo bar bar2 foo2
 

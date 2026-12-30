@@ -45,7 +45,7 @@ class RestoreAskingTheUser(object):
                         ):  # type: (...) -> Either[OutputEvent, InputRead]
         try:
             user_input = self.input.read_input(
-                "What file to restore [0..%d]: " % (
+                "What file to restore [0..%d] (hit Return to cancel): " % (
                         len(args.trashed_files) - 1))
 
         except KeyboardInterrupt:
