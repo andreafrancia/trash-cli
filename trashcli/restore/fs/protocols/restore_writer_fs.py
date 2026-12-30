@@ -4,6 +4,9 @@ from trashcli.compat import Protocol
 
 
 class RestoreWriterFs(Protocol):
+    def is_symlink(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+
     def listdir(self, path):  # type: (str) -> List[str]
         raise NotImplementedError
 

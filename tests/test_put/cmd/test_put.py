@@ -254,6 +254,8 @@ class TestPut:
     def test_when_file_move_fails(self):
         flexmock.flexmock(self.fs).should_receive('rename'). \
             and_raise(IOError, 'No space left on device')
+        flexmock.flexmock(self.fs).should_receive('shutil_move'). \
+            and_raise(IOError, 'No space left on device')
         self.fs.write_file("pippo", 'content')
 
         result = self.run_cmd(['trash-put', 'pippo'],

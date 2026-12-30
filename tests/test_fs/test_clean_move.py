@@ -45,3 +45,19 @@ class TestCleanMove:
 
         assert fs.read_file(env.path('dest/dir/sub/file')) == 'content'
         assert fs.listdir(env.path('src')) == []
+
+    @real_and_fake()
+    def test_copies_files_and_links_that_cannot_be_renamed(self, env, fs):
+        # type: (Env, Fs) -> None
+        fs.makedirs(env.path('src/dir'))
+        fs.write_file(env.path('src/dir/file'), 'content')
+        fs.symlink(env.path('src/dir'), env.path('src/link'))
+        fs.mkdir(env.path('dest'))
+        flexmock.flexmock(fs).should_receive('rename').and_raise(
+            OSError(errno.EPERM, os.strerror(errno.EPERM)))
+
+        clean_move(fs, env.path('src/link'), env.path('dest/link'))
+        clean_move(fs, env.path('src/dir/file'), env.path('dest/file'))
+
+        assert fs.readlink(env.path('dest/link')) == env.path('src/dir')
+        assert fs.read_file(env.path('dest/file')) == 'content'
