@@ -15,7 +15,9 @@ from trashcli.list.extractors import SizeExtractor
 from trashcli.list.extractors import SizeExtractorFs
 from trashcli.parse_trashinfo.parse_path import parse_path
 from trashcli.parse_trashinfo.parser_error import ParseError
+from trashcli.trash_dirs_scanner import skipped_because_not_own
 from trashcli.trash_dirs_scanner import trash_dir_found
+from trashcli.trash_dirs_scanner import trash_dir_skipped_because_not_own
 from trashcli.trash_dirs_scanner import \
     trash_dir_skipped_because_parent_is_symlink
 from trashcli.trash_dirs_scanner import \
@@ -128,6 +130,9 @@ class ListTrash:
                 msg = Error(
                     self.top_trashdir_skipped_because_parent_is_symlink(path))
                 yield msg
+            elif event == trash_dir_skipped_because_not_own:
+                path, = event_args
+                yield Error(skipped_because_not_own(path))
 
     def _print_trashinfo(self,
                          volume,

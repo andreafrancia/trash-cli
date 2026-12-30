@@ -33,6 +33,14 @@ class TestTrashEmptyCmdFake:
         assert self.fs.listdir('/xdg/Trash/files') == []
         assert self.fs.listdir('/xdg/Trash/info') == []
 
+    def test_it_removes_a_dir_without_write_permission(self):
+        self.trash.has_file('/xdg/Trash/files/read-only/file')
+        self.fs.chmod('/xdg/Trash/files/read-only', 0o500)
+
+        self.empty.run_cmd([], self.environ, uid=123)
+
+        assert self.fs.listdir('/xdg/Trash/files') == []
+
     def test_with_dry_run(self):
         self.empty.run_cmd(['--dry-run'], self.environ, uid=123)
 

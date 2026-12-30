@@ -11,7 +11,8 @@ from trashcli.lib.environ import Environ
 from trashcli.lib.trash_dirs import (
     volume_trash_dir1, volume_trash_dir2, home_trash_dir)
 from trashcli.restore.restore_logger import RestoreLogger
-from trashcli.trash_dirs_scanner import top_trash_dir_valid
+from trashcli.trash_dirs_scanner import (
+    skipped_because_not_own, top_trash_dir_valid)
 
 
 @six.add_metaclass(ABCMeta)
@@ -82,11 +83,17 @@ class TrashDirectories1:
             for path1, volume1 in volume_trash_dir1(volume, self.uid):
                 # Read a shared .Trash/$uid only when its parent is sticky and not a symlink.
                 if self.top_trash_dir_rules.valid_to_be_read(
-                        path1) == top_trash_dir_valid and self._is_trusted(path1):
+                        path1) == top_trash_dir_valid and self._is_own_and_trusted(path1):
                     yield path1, volume1
             for path1, volume1 in volume_trash_dir2(volume, self.uid):
-                if self._is_trusted(path1):
+                if self._is_own_and_trusted(path1):
                     yield path1, volume1
+
+    def _is_own_and_trusted(self, trash_dir):
+        if not self.top_trash_dir_rules.is_own_trash_dir(trash_dir, self.uid):
+            self.logger.warning(skipped_because_not_own(trash_dir))
+            return False
+        return self._is_trusted(trash_dir)
 
     def _is_trusted(self, trash_dir):
         # Distrust a trash dir if others could plant or redirect its entries.

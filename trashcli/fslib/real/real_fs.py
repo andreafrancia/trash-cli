@@ -123,6 +123,20 @@ class RealFs(Fs):
     def get_mod(self, path):
         return stat.S_IMODE(os.lstat(path).st_mode)
 
+    def get_owner(self, path):  # type: (str) -> int
+        return os.lstat(path).st_uid
+
+    def fwalk(self, top):
+        if not hasattr(os, 'fwalk'):
+            return iter(())  # before Python 3.3 and in some macOS builds
+        return os.fwalk(top)
+
+    def fget_mod(self, fd):  # type: (int) -> int
+        return stat.S_IMODE(os.fstat(fd).st_mode)
+
+    def fchmod(self, fd, mode):  # type: (int, int) -> None
+        os.fchmod(fd, mode)
+
     def listdir(self, path):
         return os.listdir(path)
 

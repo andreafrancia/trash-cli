@@ -6,6 +6,7 @@ from six import StringIO
 from tests.support.fakes.stub_volume_of import StubVolumeOfFs
 from tests.support.fs_fixture import FsFixture
 from trashcli.empty.empty_cmd import EmptyCmd
+from trashcli.trash_dirs_scanner import skipped_because_not_own
 from tests.support.put.fake_fs.fake_fs import FakeFs
 
 
@@ -18,10 +19,11 @@ class TestEmptyCmdFakeWithMultipleVolumesFs:
         self.volumes_listing = FakeVolumesListing([self.top_dir])
         self.fsx.require_empty_dir(self.top_dir)
         self.environ = {}
+        self.err = StringIO()
         self.empty_cmd = EmptyCmd(
             argv0='trash-empty',
             out=StringIO(),
-            err=StringIO(),
+            err=self.err,
             fs=self.fs,
             volumes_listing=self.volumes_listing,
             now=jan_11_2001,
@@ -45,6 +47,17 @@ class TestEmptyCmdFakeWithMultipleVolumesFs:
 
         assert not self.fs.path_exists(
             self.top_dir + '/.Trash-123/info/foo.trashinfo')
+
+    def test_it_skips_the_trash_dir_of_another_user(self):
+        trash_dir = self.top_dir + '/.Trash-123'
+        self.fsx.make_empty_file(trash_dir + '/info/foo.trashinfo')
+        self.fs.set_owner(trash_dir, 456)
+
+        self.empty_cmd.run_cmd([], self.environ, uid=123)
+
+        assert self.fs.path_exists(trash_dir + '/info/foo.trashinfo')
+        assert self.err.getvalue() == (
+            'trash-empty: %s\n' % skipped_because_not_own(trash_dir))
 
     def test_it_removes_trashinfo_from_specified_trash_dir(self):
         self.fsx.make_empty_file(self.temp_dir + '/specified/info/foo.trashinfo')

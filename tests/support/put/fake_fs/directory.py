@@ -14,9 +14,10 @@ from trashcli.lib.my_permission_error import MyPermissionError
 def make_inode_dir(directory_path,  # type: str
                    mode,  # type: int
                    parent_inode,  # type: Optional[INode]
+                   owner,  # type: int
                    ):  # type: (...)->INode
     directory = Directory(directory_path)
-    inode = INode(directory, mode, Stickiness.not_sticky)
+    inode = INode(directory, mode, Stickiness.not_sticky, owner)
     directory.set_dot_entries(inode, parent_inode or inode)
     return inode
 
@@ -44,7 +45,7 @@ class Directory(Ent):
         if self._inode().mode & 0o200 == 0:
             raise MyPermissionError(
                 "[Errno 13] Permission denied: '%s'" % complete_path)
-        inode = make_inode_dir(basename, mode, self._inode())
+        inode = make_inode_dir(basename, mode, self._inode(), self._owner())
         self._entries[basename] = inode
 
     def add_file(self,
@@ -57,11 +58,15 @@ class Directory(Ent):
             raise MyPermissionError(
                 "[Errno 13] Permission denied: '%s'" % complete_path)
         file = File(content)
-        inode = INode(file, mode, Stickiness.not_sticky)
+        inode = INode(file, mode, Stickiness.not_sticky, self._owner())
         self._entries[basename] = inode
 
     def _inode(self):  # type: () -> INode
         return self._entries["."]
+
+    def _owner(self):  # type: () -> int
+        # a new entry gets the owner of its dir, like on some network drives
+        return self._inode().owner
 
     def inode_of(self, basename):  # type: (str) -> INode
         return self._entries[basename]
@@ -84,7 +89,7 @@ class Directory(Ent):
 
     def add_link(self, basename, src):
         self._entries[basename] = INode(SymLink(src), 0o777,
-                                        Stickiness.not_sticky)
+                                        Stickiness.not_sticky, self._owner())
 
     def remove(self, basename):
         self._entries.pop(basename)

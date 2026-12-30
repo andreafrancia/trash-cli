@@ -2,6 +2,7 @@ from trashcli.put.core.candidate import Candidate
 from trashcli.put.core.check_type import NoCheck, TopTrashDirCheck
 from trashcli.put.core.either import Either, Right, Left
 from trashcli.put.core.failure_reason import FailureReason, LogContext
+from trashcli.trash_dirs_scanner import NOT_OWN_REASON, TopTrashDirRules
 
 
 class SecurityCheck:
@@ -11,6 +12,7 @@ class SecurityCheck:
 
     def check_trash_dir_is_secure(self,
                                   candidate,  # type: Candidate
+                                  uid,  # type: int
                                   ):  # type: (...) -> Either[None, FailureReason]
         for sub_dir in (candidate.info_dir(), candidate.files_dir()):
             if self.fs.path_lexists(sub_dir) and self.fs.is_symlink(sub_dir):
@@ -27,8 +29,15 @@ class SecurityCheck:
                 return Left(TrashDirIsNotSecureBecauseSymLink())
             if not self.fs.has_sticky_bit(parent):
                 return Left(TrashDirIsNotSecureBecauseNotSticky())
-            return Right(None)
-        raise Exception("Unknown check type: %s" % candidate.check_type)
+        if not TopTrashDirRules(self.fs).is_own_trash_dir(
+                candidate.trash_dir_path, uid):
+            return Left(TrashDirIsNotOwn())
+        return Right(None)
+
+
+class TrashDirIsNotOwn(FailureReason):
+    def log_entries(self, context):  # type: (LogContext) -> str
+        return NOT_OWN_REASON
 
 
 class TrashDirDoesNotHaveParent(FailureReason):

@@ -14,10 +14,12 @@ class INode:
                  entity,  # type: Ent
                  mode,  # type: int
                  stickiness,  # type: Stickiness
+                 owner,  # type: int
                  ):
         self.entity = entity
         self.mode = mode
         self.stickiness = stickiness
+        self.owner = owner
 
     def chmod(self, mode):
         self.mode = mode

@@ -21,6 +21,8 @@ trash_dir_skipped_because_parent_not_sticky = \
     MyEnum('trash_dir_skipped_because_parent_not_sticky')
 trash_dir_skipped_because_parent_is_symlink = \
     MyEnum('trash_dir_skipped_because_parent_is_symlink')
+trash_dir_skipped_because_not_own = \
+    MyEnum('trash_dir_skipped_because_not_own')
 
 top_trash_dir_does_not_exist = MyEnum('top_trash_dir_does_not_exist')
 top_trash_dir_invalid_because_not_sticky = \
@@ -28,6 +30,13 @@ top_trash_dir_invalid_because_not_sticky = \
 top_trash_dir_invalid_because_parent_is_symlink = \
     MyEnum('top_trash_dir_invalid_because_parent_is_symlink')
 top_trash_dir_valid = MyEnum('top_trash_dir_valid')
+
+NOT_OWN_REASON = ("it, its info dir or its files dir is a symlink or belongs "
+                  "to another user")
+
+
+def skipped_because_not_own(trash_dir):  # type: (str) -> str
+    return "TrashDir skipped because %s: %s" % (NOT_OWN_REASON, trash_dir)
 
 
 class TrashDir(tuple):
@@ -47,6 +56,8 @@ class TrashDir(tuple):
 
 
 class TopTrashDirRulesFs(Protocol):
+    def get_owner(self, path):  # type: (str) -> int
+        raise NotImplementedError
     def is_sticky_dir(self, path):  # type: (str) -> bool
         raise NotImplementedError
     def is_symlink(self, path):  # type: (str) -> bool
@@ -56,6 +67,8 @@ class TopTrashDirRulesFs(Protocol):
     def path_isdir(self, path):  # type: (str) -> bool
         raise NotImplementedError
     def path_exists(self, path):  # type: (str) -> bool
+        raise NotImplementedError
+    def path_lexists(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
 
@@ -79,6 +92,28 @@ class TopTrashDirRules:
         else:
             return top_trash_dir_valid
 
+    def is_own_trash_dir(self, trash_dir, uid):  # type: (str, int) -> bool
+        """Tells if the trash dir really belongs to the user with this uid.
+
+        The name of a trash dir on a drive is known. Another user can create it
+        first, as a symlink or as a dir that he owns. Then trash-empty would
+        delete files somewhere else or trash-put would give files to that user.
+        A dir that does not exist yet is fine.
+        """
+        return all(self._is_own_or_missing(path, uid)
+                   for path in (trash_dir,
+                                os.path.join(trash_dir, 'info'),
+                                os.path.join(trash_dir, 'files')))
+
+    def _is_own_or_missing(self, path, uid):  # type: (str, int) -> bool
+        if not self.reader.path_lexists(path):
+            return True
+        try:
+            return (not self.reader.is_symlink(path) and
+                    self.reader.get_owner(path) == uid)
+        except OSError:
+            return False  # it was deleted meanwhile
+
 
 class TrashDirsScanner:
     def __init__(self,
@@ -95,14 +130,19 @@ class TrashDirsScanner:
     def scan_trash_dirs(self, environ, uid):
         for user_info in self.user_info_provider.get_user_info(environ, uid):
             for path in user_info.home_trash_dir_paths:
-                yield trash_dir_found, TrashDir(path, '/')
+                # only the own home trash is trusted without a check
+                if user_info.uid == uid:
+                    yield trash_dir_found, TrashDir(path, '/')
+                else:
+                    yield self._found_if_own(path, '/', user_info.uid)
             for volume in self.volumes_listing.list_volumes(environ):
                 top_trash_dir_path = os.path.join(volume, '.Trash',
                                                   str(user_info.uid))
                 result = self.top_trash_dir_rules.valid_to_be_read(
                     top_trash_dir_path)
                 if result == top_trash_dir_valid:
-                    yield trash_dir_found, TrashDir(top_trash_dir_path, volume)
+                    yield self._found_if_own(top_trash_dir_path, volume,
+                                             user_info.uid)
                 elif result == top_trash_dir_invalid_because_not_sticky:
                     yield trash_dir_skipped_because_parent_not_sticky, (
                         top_trash_dir_path,)
@@ -112,7 +152,13 @@ class TrashDirsScanner:
                 alt_top_trash_dir = os.path.join(volume,
                                                  '.Trash-%s' % user_info.uid)
                 if self.dir_checker.path_isdir(alt_top_trash_dir):
-                    yield trash_dir_found, TrashDir(alt_top_trash_dir, volume)
+                    yield self._found_if_own(alt_top_trash_dir, volume,
+                                             user_info.uid)
+
+    def _found_if_own(self, path, volume, uid):
+        if self.top_trash_dir_rules.is_own_trash_dir(path, uid):
+            return trash_dir_found, TrashDir(path, volume)
+        return trash_dir_skipped_because_not_own, (path,)
 
 
 def only_found(events, # type: Iterable[TrashDir]

@@ -17,6 +17,7 @@ from trashcli.lib.my_input import HardCodedInput
 from trashcli.put.core.logs import LogTag
 from trashcli.put.main import make_cmd
 from trashcli.put.parser import ensure_int
+from trashcli.trash_dirs_scanner import NOT_OWN_REASON
 
 
 class TestPut:
@@ -188,6 +189,35 @@ class TestPut:
                 "trash-put:  `- failed to trash pippo in /.Trash-123, because error during directory creation: [Errno 13] Permission denied: '/.Trash-123/files'"
             ]
         ]
+
+    def test_when_the_trash_dir_belongs_to_another_user(self):
+        self.fs.touch('/foo')
+        self.fs.mkdirs('/.Trash-123')
+        self.fs.set_owner('/.Trash-123', 456)
+
+        result = self.run_cmd(['trash-put', '/foo'])
+
+        assert self.fs.path_exists('/foo')
+        assert result.stderr[-1].endswith(
+            'in /.Trash-123, because %s' % NOT_OWN_REASON)
+
+    def test_when_the_first_trash_dir_belongs_to_another_user(self):
+        self.fs.touch('/foo')
+        self.fs.mkdirs('/.Trash/123')
+        self.fs.set_sticky_bit('/.Trash')
+        self.fs.set_owner('/.Trash/123', 456)
+
+        self.run_cmd(['trash-put', '/foo'])
+
+        assert self.fs.ls_aa('/.Trash-123/files') == ['foo']
+
+    def test_when_the_new_trash_dir_belongs_to_another_user(self):
+        self.fs.touch('/foo')
+        self.fs.set_owner('/', 456)  # FakeFs gives this owner to new dirs
+
+        self.run_cmd(['trash-put', '/foo'])
+
+        assert self.fs.path_exists('/foo')
 
     def test_multiple_volumes(self):
         self.fs.makedirs('/disk1', 0o700)

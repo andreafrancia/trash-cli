@@ -4,6 +4,7 @@ from tests.support.trash_dirs.given_trash import \
     GivenTrash
 from tests.support.user.restore_user import RestoreUser
 from tests.test_restore.support.recording_logger import RecordingLogger
+from trashcli.trash_dirs_scanner import skipped_because_not_own
 
 HOME = '/home/user'
 HOME_TRASH = '/home/user/.local/share/Trash'
@@ -54,3 +55,17 @@ class TestRestoreDistrustsUnsafeTrashDirs:
         assert self.user.logger.captured == [
             "WARN: TrashDir skipped because its info dir is world writable: %s"
             % HOME_TRASH]
+
+    def test_the_trash_dirs_of_another_user_are_skipped(self):
+        trash_dirs = ['/vol/.Trash/123', '/vol/.Trash-123']
+        self.fs.add_volume('/vol')
+        for trash_dir in trash_dirs:
+            self.trash.has_trashed_file('bar', trash_dir, date_at(2018, 1, 1))
+            self.fs.set_owner(trash_dir, 456)
+        self.fs.set_sticky_bit('/vol/.Trash')
+
+        result = self.user.run_restore(['trash-restore', '/'])
+
+        assert 'bar' not in result.output()
+        assert self.user.logger.captured == [
+            'WARN: ' + skipped_because_not_own(d) for d in trash_dirs]

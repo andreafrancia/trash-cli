@@ -36,6 +36,9 @@ class PutTrashDir:
             move_file(self.fs, path, paths.backup_copy_path)
             return Right(None)
         except (IOError, OSError) as error:
+            if has_lost_files(self.fs, path, paths.backup_copy_path):
+                error = OSError("%s, the deleted files are in the trash" % error)
+                return Left(UnableToMoveFileToTrash(error))
             # seems_to_have_delete_permissions() is only a best-effort prediction (it
             # cannot see sticky bits, ancestor permissions, ACLs, or races);
             # the move can still copy the file before failing to delete the
@@ -46,6 +49,15 @@ class PutTrashDir:
             remove_or_rmtree(self.fs, paths.trashinfo_path)
             unable = UnableToMoveFileToTrash(error) # type: FailureReason
             return Left(unable)
+
+
+def has_lost_files(fs, original, copy):  # type: (Fs, str, str) -> bool
+    # a dir can be partly deleted before the move fails
+    return fs.path_isdir(copy) and any(
+        not fs.path_lexists(os.path.join(
+            original, os.path.relpath(parent, copy), name))
+        for parent, dirs, files in fs.walk_no_follow(copy)
+        for name in dirs + files)
 
 
 def move_file(fs,  # type: Fs

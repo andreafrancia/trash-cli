@@ -14,8 +14,11 @@ from trashcli.fslib.protocols.volumes_listing import VolumesListing
 from trashcli.fslib.protocols.volume_of import VolumeOfFs
 from trashcli.lib.environ import Environ
 from trashcli.lib.my_input import RealInput
+from trashcli.lib.remove_from_trash import RemoveFromTrashFs
 from trashcli.lib.trash_dir_reader import TrashDirReader
 from trashcli.list.trash_dir_selector import TrashDirsSelector
+from trashcli.trash_dirs_scanner import (
+    skipped_because_not_own, trash_dir_skipped_because_not_own)
 
 
 class EmptyActionArgs(
@@ -46,6 +49,7 @@ class EmptyAction:
         user = User(prepare_output_message, RealInput(), parse_reply)
         self.emptier = Emptier(delete_mode, trash_dir_reader, console, fs)
         self.guard = Guard(user)
+        self.console = console
 
     def run_action(self,
                    args,  # type: EmptyActionArgs
@@ -55,13 +59,22 @@ class EmptyAction:
                                           args.environ,
                                           args.uid)
         delete_pass = self.guard.ask_the_user(args.interactive,
-                                              trash_dirs)
+                                              self._report_not_own(trash_dirs))
         if delete_pass.ok_to_empty:
             self.emptier.do_empty(delete_pass.trash_dirs, args.environ,
                                   args.days, args.dry_run, args.verbose)
 
+    def _report_not_own(self, trash_dirs):
+        for event, args in trash_dirs:
+            if event == trash_dir_skipped_because_not_own:
+                self.console.print_error(skipped_because_not_own(*args))
+            yield event, args
 
-class _Fs(Protocol):
+
+class _Fs(RemoveFromTrashFs, Protocol):
+    def get_owner(self, path):  # type: (str) -> int
+        raise NotImplementedError
+
     def is_sticky_dir(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
@@ -80,14 +93,5 @@ class _Fs(Protocol):
     def path_exists(self, path):  # type: (str) -> bool
         raise NotImplementedError
 
-    def path_lexists(self, path):  # type: (str) -> bool
-        raise NotImplementedError
-
     def read_file(self, path):
-        raise NotImplementedError
-
-    def remove(self, path):  # type: (str) -> None
-        raise NotImplementedError
-
-    def shutil_rmtree(self, path):  # type: (str) -> None
         raise NotImplementedError
