@@ -35,9 +35,23 @@ No files trashed from current dir ('%s')
 
         assert result.output() == (
             "   0 2000-01-01 00:00:01 /path\n"
-            "What file to restore [0..0]: \n"
+            "What file to restore [0..0] (hit Return to cancel): \n"
             "[Errno 2] No such file or directory: '%s/files/foo'\n" %
             self.trash_dir)
+
+    def test_return_cancels_restore(self):
+        trashed = self.fake_trash_dir.add_trashed_file(
+            "file1", self.curdir / "file1", "contents")
+
+        result = self.run_command("trash-restore", input="\n")
+
+        assert "What file to restore [0..0] (hit Return to cancel): " in result.stdout
+        assert result.stdout.endswith("No files were restored\n")
+        assert result.stderr == ""
+        assert result.exit_code == 0
+        assert not self.fs.path_exists(trashed.original_location)
+        assert self.fs.read_file(trashed.original_file) == "contents"
+        assert self.fs.path_exists(trashed.info_file)
 
     def test_restore_happy_path(self):
         self.fake_trash_dir.add_trashed_file(
@@ -52,7 +66,7 @@ No files trashed from current dir ('%s')
         assert result.stdout == """\
    0 2000-01-01 00:00:01 %(curdir)s/path/to/file1
    1 2000-01-01 00:00:01 %(curdir)s/path/to/file2
-What file to restore [0..1]: """ % {'curdir': self.curdir}
+What file to restore [0..1] (hit Return to cancel): """ % {'curdir': self.curdir}
         assert result.stderr == ""
         assert self.fs.read_file(self.curdir / "path/to/file2") == "contents"
         assert not self.fs.path_exists(self.trash_dir / "info/file2.trashinfo")
@@ -70,7 +84,7 @@ What file to restore [0..1]: """ % {'curdir': self.curdir}
 
         assert result.stdout == """\
    0 2000-01-01 00:00:01 %(curdir)s/path/to/file1
-What file to restore [0..0]: """ % {'curdir': self.curdir}
+What file to restore [0..0] (hit Return to cancel): """ % {'curdir': self.curdir}
         assert result.stderr == ""
         assert self.fs.read_file(self.curdir / "path/to/file1") == "contents"
         assert not self.fs.path_exists(self.trash_dir / "info/file1.trashinfo")
