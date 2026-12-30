@@ -1,3 +1,4 @@
+import pytest
 from six import StringIO
 
 from tests.support.put.fake_fs.failing_fake_fs import FailingFakeFs
@@ -30,6 +31,27 @@ class TestPutUndeletableFileIsNotCopied:
         assert self.fs.path_exists("/foo")
         assert self.fs.ls_aa('/.Trash-123/files') == []
         assert self.fs.ls_aa('/.Trash-123/info') == []
+
+    @pytest.mark.parametrize("deleted, left", [
+        ([], []), (["/foo/sub/file"], ["foo"])])
+    def test_a_dir_is_left_as_a_copy_if_it_lost_files(self, deleted, left):
+        def fail_after_copy(_, copy):
+            self.fs.makedirs(copy + "/sub")
+            self.fs.touch(copy + "/sub/file")
+            for path in deleted:
+                self.fs.remove(path)
+            raise OSError("cannot delete everything")
+
+        self.fs.makedirs("/foo/sub")
+        self.fs.touch("/foo/sub/file")
+        self.fs.fail_move_leaving_copy_on("/foo")  # not a rename
+        self.fs.shutil_move = fail_after_copy
+
+        self.run_cmd(['trash-put', '/foo'])
+
+        assert self.fs.ls_aa('/.Trash-123/files') == left
+        assert self.fs.ls_aa('/.Trash-123/info') == [
+            name + '.trashinfo' for name in left]
 
     def run_cmd(self, args):
         randint = FakeRandomInt([])
